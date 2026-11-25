@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f2d4f" />
+    <meta name="description" content="Menu 3D interaktif RUF Coffee & Eatery: lihat minuman dan makanan di atas meja, putar, dan ketuk untuk harga dan komposisi." />
+    <title>Menu 3D · RUF Coffee & Eatery</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2d4f'/%3E%3Cpath d='M18 50V14h12a10 10 0 0 1 0 20H18m12 0q10 0 10 10v6' fill='none' stroke='%23efe6d6' stroke-width='6'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Meja kayu RUF dengan menu 3D. Geser untuk memutar, cubit untuk memperbesar." role="img"></canvas>
+
+    <header class="atas">
+      <h1 class="sr-only" translate="no">Menu 3D RUF Coffee &amp; Eatery</h1>
+      <span class="atas__logo" data-logo translate="no"></span>
+      <p class="petunjuk" id="petunjuk" hidden>Geser untuk memutar meja, cubit untuk zoom. Ketuk menu untuk melihat detail.</p>
+    </header>
+
+    <nav class="bawah" aria-label="Menu">
+      <div id="panel-menu" role="tabpanel">
+        <ul class="daftar" id="daftar" aria-label="Menu di meja"></ul>
+      </div>
+      <div class="tab" id="tab" role="tablist" aria-label="Kategori menu"></div>
+    </nav>
+
+    <section class="kartu" id="kartu" role="dialog" aria-modal="false" aria-labelledby="kartu-nama" hidden>
+      <div class="kartu__kepala">
+        <h2 class="kartu__nama" id="kartu-nama" translate="no"></h2>
+        <button class="kartu__tutup" id="kartu-tutup" type="button" aria-label="Tutup detail menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <p class="kartu__rekomendasi" id="kartu-rekom" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+        Rekomendasi RUF
+      </p>
+      <p class="kartu__komposisi" id="kartu-komposisi"></p>
+      <div class="kartu__pilihan" id="kartu-pilihan"></div>
+      <div class="kartu__kaki">
+        <p class="kartu__harga" id="kartu-harga" aria-live="polite"></p>
+        <p class="kartu__catatan" id="kartu-catatan"></p>
+      </div>
+    </section>
+
+    <div class="pembuka" id="pembuka">
+      <div class="pembuka__isi">
+        <span class="pembuka__logo" data-logo-besar></span>
+        <p class="pembuka__sub">Coffee &amp; Eatery</p>
+      </div>
+      <p class="pembuka__status" id="pembuka-status" role="status">Menyiapkan meja…</p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

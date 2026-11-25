@@ -1,0 +1,1176 @@
+{
+  "sumber": "MENU.md (menu cetak RUF, difoto 24 Nov 2026). Harga sebelum pajak.",
+  "kategori": [
+    {
+      "id": "signature",
+      "label": "Signature",
+      "tampil3d": [
+        "dirty-latte",
+        "mont-blanc",
+        "barista-breakfast",
+        "manual-brew"
+      ]
+    },
+    {
+      "id": "coffee",
+      "label": "Coffee",
+      "tampil3d": [
+        "americano",
+        "cappuccino",
+        "sea-salt-latte",
+        "orange-americano",
+        "magic-latte"
+      ]
+    },
+    {
+      "id": "matcha",
+      "label": "Matcha",
+      "tampil3d": [
+        "matcha-latte",
+        "ichigo-matcha",
+        "dirty-matcha",
+        "matcha-sea-salt"
+      ]
+    },
+    {
+      "id": "non-coffee",
+      "label": "Non-coffee",
+      "tampil3d": [
+        "choco-sea-salt",
+        "purple-mood",
+        "like-apple",
+        "osmanthus-cloud",
+        "choco-orange"
+      ]
+    },
+    {
+      "id": "food",
+      "label": "Food",
+      "tampil3d": [
+        "butter-croissant",
+        "spaghetti-bolognese",
+        "nasi-goreng-jawa",
+        "singaporean-toast"
+      ]
+    }
+  ],
+  "extra": {
+    "oat": {
+      "label": "Oat milk",
+      "harga": 10000
+    }
+  },
+  "menu": [
+    {
+      "id": "dirty-latte",
+      "nama": "Dirty Latte",
+      "kategori": "signature",
+      "bagian": "SGNTR",
+      "harga": 38000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Cold frozen glass mix with signature milk & espresso",
+      "komposisiId": "Gelas beku, susu racikan RUF, lalu espresso dituang di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "gelasBeku": true,
+        "es": false,
+        "lapisan": [
+          {
+            "nama": "susu",
+            "warna": "#f3ede2",
+            "t": 0.62
+          },
+          {
+            "nama": "espresso",
+            "warna": "#3a1f12",
+            "t": 0.16
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "mont-blanc",
+      "nama": "Mont Blanc",
+      "kategori": "signature",
+      "bagian": "SGNTR",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Coldbrew, orange juice, soft cream on top",
+      "komposisiId": "Coldbrew dan jus jeruk, ditutup soft cream.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "jus jeruk",
+            "warna": "#f08a1c",
+            "t": 0.38
+          },
+          {
+            "nama": "coldbrew",
+            "warna": "#2a140a",
+            "t": 0.34
+          },
+          {
+            "nama": "soft cream",
+            "warna": "#f6f1e6",
+            "t": 0.12
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "barista-breakfast",
+      "nama": "Barista breakfast",
+      "kategori": "signature",
+      "bagian": "SGNTR",
+      "harga": 45000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Single shot espresso & hot white",
+      "komposisiId": "Satu shot espresso dan susu panas, disajikan terpisah.",
+      "model": {
+        "jenis": "cangkir",
+        "kecil": true,
+        "permukaan": "#3a1f12",
+        "crema": "#b0703a"
+      },
+      "pilihan": {
+        "suhu": [
+          "hot"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "manual-brew",
+      "nama": "Manual brew",
+      "kategori": "signature",
+      "bagian": "SGNTR",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Selected full arabica beans, brew with V60 method",
+      "hargaBesar": 55000,
+      "komposisiId": "Biji arabika pilihan, diseduh manual dengan metode V60.",
+      "model": {
+        "jenis": "gelas",
+        "es": false,
+        "pendek": true,
+        "lapisan": [
+          {
+            "nama": "kopi seduh V60",
+            "warna": "#7a3a16",
+            "t": 0.7,
+            "bening": true
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "hot",
+          "ice"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "espresso",
+      "nama": "Espresso",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 18000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "americano",
+      "nama": "Americano",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Double espresso & water",
+      "komposisiId": "Double espresso dan air.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "americano",
+            "warna": "#2a140a",
+            "t": 0.6
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice",
+          "hot"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "orange-americano",
+      "nama": "Orange Americano",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 28000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Double espresso, orange juice, lemon juice & water",
+      "komposisiId": "Double espresso, jus jeruk, perasan lemon, dan air.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "jus jeruk",
+            "warna": "#f08a1c",
+            "t": 0.4
+          },
+          {
+            "nama": "americano",
+            "warna": "#2a140a",
+            "t": 0.32
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "black-honey-lemon",
+      "nama": "Black Honey Lemon",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 28000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Double espresso, honey, lemon juice & water"
+    },
+    {
+      "id": "cappuccino",
+      "nama": "Cappuccino",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Single espresso & foam steam milk",
+      "komposisiId": "Satu shot espresso dan susu yang dikukus berbusa tebal.",
+      "model": {
+        "jenis": "cangkir",
+        "permukaan": "#c79b6c",
+        "busa": true,
+        "latteArt": true
+      },
+      "pilihan": {
+        "suhu": [
+          "hot",
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "coffee-latte",
+      "nama": "Coffee latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Single espresso & steam milk"
+    },
+    {
+      "id": "magic-latte",
+      "nama": "Magic latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Double ristretto & steam milk",
+      "komposisiId": "Double ristretto dan susu kukus, rasa kopi lebih pekat.",
+      "model": {
+        "jenis": "cangkir",
+        "kecil": true,
+        "permukaan": "#a87548",
+        "latteArt": true
+      },
+      "pilihan": {
+        "suhu": [
+          "hot"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "piccolo",
+      "nama": "Piccolo",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Single ristretto & steam milk"
+    },
+    {
+      "id": "caramel-latte",
+      "nama": "Caramel latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Caramel syrup, milk & espresso"
+    },
+    {
+      "id": "hazelnut-latte",
+      "nama": "Hazelnut latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Hazelnut syrup, milk & espresso"
+    },
+    {
+      "id": "aren-latte",
+      "nama": "Aren latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Aren syrup, milk & espresso"
+    },
+    {
+      "id": "mocha-latte",
+      "nama": "Mocha latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 35000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": "Chocolate powder, milk & espresso"
+    },
+    {
+      "id": "korean-latte",
+      "nama": "Korean latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 30000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": "Coconut milk & espresso"
+    },
+    {
+      "id": "sea-salt-latte",
+      "nama": "Sea salt latte",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Aren syrup, milk, espresso & sea salt cream on top",
+      "komposisiId": "Gula aren, susu, espresso, dan krim garam laut di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "aren",
+            "warna": "#8a5a2b",
+            "t": 0.1
+          },
+          {
+            "nama": "latte",
+            "warna": "#b98a5e",
+            "t": 0.48
+          },
+          {
+            "nama": "krim garam laut",
+            "warna": "#f6f1e6",
+            "t": 0.16
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice",
+          "hot"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "ice-shaken-espresso",
+      "nama": "Ice shaken espresso",
+      "kategori": "coffee",
+      "bagian": "Coffee",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Double espresso on the rock with oat milk and pandan syrup"
+    },
+    {
+      "id": "matcha-latte",
+      "nama": "Matcha latte",
+      "kategori": "matcha",
+      "bagian": "Matcha",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Premium japanese matcha & milk",
+      "komposisiId": "Matcha Jepang premium dan susu.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "susu",
+            "warna": "#f3ede2",
+            "t": 0.45
+          },
+          {
+            "nama": "matcha",
+            "warna": "#7fa046",
+            "t": 0.22
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice",
+          "hot"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "ichigo-matcha",
+      "nama": "Ichigo Matcha",
+      "kategori": "matcha",
+      "bagian": "Matcha",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Premium japanese matcha, milk & strawberry cream on top",
+      "komposisiId": "Matcha Jepang premium, susu, dan krim stroberi di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "susu",
+            "warna": "#f3ede2",
+            "t": 0.36
+          },
+          {
+            "nama": "matcha",
+            "warna": "#7fa046",
+            "t": 0.24
+          },
+          {
+            "nama": "krim stroberi",
+            "warna": "#ef8fa6",
+            "t": 0.14
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "matcha-sea-salt",
+      "nama": "Matcha sea salt",
+      "kategori": "matcha",
+      "bagian": "Matcha",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Premium japanese matcha, milk & sea salt cream on top",
+      "komposisiId": "Matcha Jepang premium, susu, dan krim garam laut di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "matcha susu",
+            "warna": "#a9c07a",
+            "t": 0.56
+          },
+          {
+            "nama": "krim garam laut",
+            "warna": "#f6f1e6",
+            "t": 0.16
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice",
+          "hot"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "dirty-matcha",
+      "nama": "Dirty Matcha",
+      "kategori": "matcha",
+      "bagian": "Matcha",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Premium japanese matcha, milk & espresso",
+      "komposisiId": "Matcha Jepang premium, susu, dan espresso.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "matcha",
+            "warna": "#7fa046",
+            "t": 0.22
+          },
+          {
+            "nama": "susu",
+            "warna": "#f3ede2",
+            "t": 0.34
+          },
+          {
+            "nama": "espresso",
+            "warna": "#3a1f12",
+            "t": 0.14
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "matcha-caramel",
+      "nama": "Matcha caramel",
+      "kategori": "matcha",
+      "bagian": "Matcha",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Premium japanese matcha, caramel syrup & milk"
+    },
+    {
+      "id": "royale-choco",
+      "nama": "Royale choco",
+      "kategori": "non-coffee",
+      "bagian": "Chocolate",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Premium chocolate & milk"
+    },
+    {
+      "id": "choco-sea-salt",
+      "nama": "Choco sea salt",
+      "kategori": "non-coffee",
+      "bagian": "Chocolate",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Premium chocolate, milk & sea salt cream on top",
+      "komposisiId": "Coklat premium, susu, dan krim garam laut di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "coklat",
+            "warna": "#8a5a3c",
+            "t": 0.56
+          },
+          {
+            "nama": "krim garam laut",
+            "warna": "#f6f1e6",
+            "t": 0.16
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice",
+          "hot"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "choco-mint",
+      "nama": "Choco mint",
+      "kategori": "non-coffee",
+      "bagian": "Chocolate",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Premium chocolate with hint mint flavour"
+    },
+    {
+      "id": "choco-orange",
+      "nama": "Choco Orange",
+      "kategori": "non-coffee",
+      "bagian": "Chocolate",
+      "harga": 33000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Premium chocolate with orange juice",
+      "komposisiId": "Coklat premium dengan jus jeruk.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "jus jeruk",
+            "warna": "#f08a1c",
+            "t": 0.26
+          },
+          {
+            "nama": "coklat",
+            "warna": "#5a3020",
+            "t": 0.42
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "purple-mood",
+      "nama": "Purple Mood",
+      "kategori": "non-coffee",
+      "bagian": "RFRSHMNT",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Lychee, mint, lime flavour, butterfly pea tea",
+      "komposisiId": "Leci, mint, rasa jeruk nipis, dan teh bunga telang.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "leci-mint",
+            "warna": "#e9d9e8",
+            "t": 0.3,
+            "bening": true
+          },
+          {
+            "nama": "teh telang",
+            "warna": "#6a5fb8",
+            "t": 0.36,
+            "bening": true
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": false
+      }
+    },
+    {
+      "id": "like-apple",
+      "nama": "Like Apple",
+      "kategori": "non-coffee",
+      "bagian": "RFRSHMNT",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Strawberry, lychee, lemon juice, green apple & mint cream on top",
+      "komposisiId": "Stroberi, leci, perasan lemon, apel hijau, dan krim mint di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "stroberi-leci",
+            "warna": "#e8687e",
+            "t": 0.5,
+            "bening": true
+          },
+          {
+            "nama": "krim apel-mint",
+            "warna": "#c9dc7a",
+            "t": 0.15
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "osmanthus-cloud",
+      "nama": "Osmanthus cloud",
+      "kategori": "non-coffee",
+      "bagian": "RFRSHMNT",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Osmanthus, black tea & coconut milk cream on top",
+      "komposisiId": "Bunga osmanthus, teh hitam, dan krim santan di atasnya.",
+      "model": {
+        "jenis": "gelas",
+        "es": true,
+        "lapisan": [
+          {
+            "nama": "teh osmanthus",
+            "warna": "#a4562a",
+            "t": 0.52,
+            "bening": true
+          },
+          {
+            "nama": "krim kelapa",
+            "warna": "#f3efe6",
+            "t": 0.16
+          }
+        ]
+      },
+      "pilihan": {
+        "suhu": [
+          "ice"
+        ],
+        "oat": true
+      }
+    },
+    {
+      "id": "lychee-tea",
+      "nama": "Lychee tea",
+      "kategori": "non-coffee",
+      "bagian": "RFRSHMNT",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Lychee syrup & black tea"
+    },
+    {
+      "id": "strawberry-tea",
+      "nama": "Strawberry tea",
+      "kategori": "non-coffee",
+      "bagian": "RFRSHMNT",
+      "harga": 30000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": "Strawberry tea & black tea"
+    },
+    {
+      "id": "daydream-in-paris",
+      "nama": "Daydream in Paris",
+      "kategori": "non-coffee",
+      "bagian": "Today Special",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "temple-of-rose",
+      "nama": "Temple of Rose",
+      "kategori": "non-coffee",
+      "bagian": "Today Special",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "summer-in-december",
+      "nama": "Summer in December",
+      "kategori": "non-coffee",
+      "bagian": "Today Special",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "chicken-parmigiana",
+      "nama": "Chicken Parmigiana",
+      "kategori": "food",
+      "bagian": "WSTRN",
+      "harga": 45000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Breaded fried chicken breast, marinated tomatoes, mozzarella cheese, and fries"
+    },
+    {
+      "id": "spaghetti-bolognese",
+      "nama": "Spaghetti Bolognese",
+      "kategori": "food",
+      "bagian": "WSTRN",
+      "harga": 40000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Minced meat, tomato base, served with a side of garlic bread",
+      "komposisiId": "Daging cincang dengan saus tomat, disajikan dengan roti bawang putih.",
+      "model": {
+        "jenis": "piring",
+        "isi": "spaghetti"
+      }
+    },
+    {
+      "id": "spaghetti-carbonara",
+      "nama": "Spaghetti Carbonara",
+      "kategori": "food",
+      "bagian": "WSTRN",
+      "harga": 40000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Smoked beef, milk and cream"
+    },
+    {
+      "id": "spaghetti-aglio-olio",
+      "nama": "Spaghetti Aglio olio",
+      "kategori": "food",
+      "bagian": "WSTRN",
+      "harga": 40000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Smoked beef, olive oil, chilli flakes, fresh parsley"
+    },
+    {
+      "id": "nasi-goreng-jawa",
+      "nama": "Nasi Goreng Jawa",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 38000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Rice, diced chicken, fried egg, signature javanese sauce, crackers",
+      "komposisiId": "Nasi, potongan ayam, telur ceplok, saus jawa racikan RUF, dan kerupuk.",
+      "model": {
+        "jenis": "piring",
+        "isi": "nasi-goreng"
+      }
+    },
+    {
+      "id": "nasi-goreng-merah",
+      "nama": "Nasi Goreng Merah",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Rice, diced chicken, fried egg, signature red sauce, crackers"
+    },
+    {
+      "id": "mie-tek-tek",
+      "nama": "Mie Tek-Tek",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Egg noodle, chicken, meatball, vegetables, sambal bawang, and serve with crackers"
+    },
+    {
+      "id": "ayam-geprek",
+      "nama": "Ayam Geprek",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Ayam geprek with rice, sambal bawang & crackers"
+    },
+    {
+      "id": "spicy-chicken-ham",
+      "nama": "Spicy chicken Ham",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Rice, chicken ham with egg, sambal & crackers"
+    },
+    {
+      "id": "nasi-siram-ayam",
+      "nama": "Nasi Siram Ayam",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Rice, chicken ham, vegetables, serve with savoury gravy sauce"
+    },
+    {
+      "id": "ahma-misua",
+      "nama": "Ahma misua",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Wheat vermicelli soup with egg and diced chicken"
+    },
+    {
+      "id": "bakmie-ayam",
+      "nama": "Bakmie Ayam",
+      "kategori": "food",
+      "bagian": "Asians",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Chewy wheat noodles, diced sweet chicken, bok choy, fried wonton crisps, savory broth served on the side"
+    },
+    {
+      "id": "chicken-sambal-matah",
+      "nama": "Chicken Sambal matah",
+      "kategori": "food",
+      "bagian": "Rice Bowl",
+      "harga": 38000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "usa-beef-sambal-matah",
+      "nama": "USA Beef Sambal Matah",
+      "kategori": "food",
+      "bagian": "Rice Bowl",
+      "harga": 45000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "chicken-blackpepper",
+      "nama": "Chicken Blackpepper",
+      "kategori": "food",
+      "bagian": "Rice Bowl",
+      "harga": null,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "mix-platter-1",
+      "nama": "Mix Platter 1",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 38000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Pop chicken, french fries, wonton"
+    },
+    {
+      "id": "mix-platter-2",
+      "nama": "Mix Platter 2",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Cireng, tahu walik, singkong goreng"
+    },
+    {
+      "id": "banana-fry",
+      "nama": "Banana fry",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Original with palm sugar; add on: cheese +5 (harga terkonfirmasi struk, foto 25)"
+    },
+    {
+      "id": "pop-chicken",
+      "nama": "Pop Chicken",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Crispy diced fried chicken"
+    },
+    {
+      "id": "french-fries",
+      "nama": "French fries",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Shoestring fry potato"
+    },
+    {
+      "id": "traditional-singkong-goreng",
+      "nama": "Traditional singkong goreng",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Fried cassava with grated cheese"
+    },
+    {
+      "id": "crispy-wonton",
+      "nama": "Crispy wonton",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 30000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Chicken, shrimp, carrot; pack of 5"
+    },
+    {
+      "id": "bakwan-crunch",
+      "nama": "Bakwan crunch",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Crispy fried meatball; pack of 12"
+    },
+    {
+      "id": "garlic-butter-bread",
+      "nama": "Garlic Butter Bread",
+      "kategori": "food",
+      "bagian": "Snacks",
+      "harga": 25000,
+      "hargaPasti": false,
+      "rekomendasi": true,
+      "komposisi": "Toasted bread spread with garlic sauce and served with a tomato marinade dipping sauce"
+    },
+    {
+      "id": "singaporean-toast",
+      "nama": "Singaporean Toast",
+      "kategori": "food",
+      "bagian": "Toast",
+      "harga": 23000,
+      "hargaPasti": true,
+      "rekomendasi": true,
+      "komposisi": "Wheat bread, butter, kaya jam",
+      "komposisiId": "Roti gandum, mentega, dan selai kaya.",
+      "model": {
+        "jenis": "piring",
+        "isi": "toast"
+      }
+    },
+    {
+      "id": "choco-cheese-toast",
+      "nama": "Choco Cheese Toast",
+      "kategori": "food",
+      "bagian": "Toast",
+      "harga": 23000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Wheat bread, choco flakes, shredded cheese"
+    },
+    {
+      "id": "kaya-cheese-toast",
+      "nama": "Kaya Cheese Toast",
+      "kategori": "food",
+      "bagian": "Toast",
+      "harga": 23000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Wheat bread, kaya jam, shredded cheese"
+    },
+    {
+      "id": "cheese-toast",
+      "nama": "Cheese toast",
+      "kategori": "food",
+      "bagian": "Toast",
+      "harga": 23000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Wheat bread, shredded cheese"
+    },
+    {
+      "id": "coco-ube-bowl",
+      "nama": "Coco ube bowl",
+      "kategori": "food",
+      "bagian": "Dessert",
+      "harga": 35000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    },
+    {
+      "id": "butter-croissant",
+      "nama": "Butter Croissant",
+      "kategori": "food",
+      "bagian": "Pastry",
+      "harga": 23000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "",
+      "komposisiId": "Croissant mentega dari etalase kasir.",
+      "model": {
+        "jenis": "piring",
+        "isi": "croissant",
+        "nampan": true
+      }
+    },
+    {
+      "id": "pain-au-choco",
+      "nama": "Pain au Choco",
+      "kategori": "food",
+      "bagian": "Pastry",
+      "harga": 25000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": "",
+      "hargaBesar": 28000
+    },
+    {
+      "id": "croissant-mozzarella-beef",
+      "nama": "Croissant Mozzarella Beef",
+      "kategori": "food",
+      "bagian": "Pastry",
+      "harga": 32000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": ""
+    }
+  ]
+}

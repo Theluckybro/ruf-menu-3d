@@ -1,0 +1,220 @@
+import { logoSvg } from "./logo.js";
+
+// Antarmuka HTML di atas kanvas: layar pembuka, tab kategori, daftar menu, kartu info.
+// Semua teks berbahasa Indonesia; harga diformat "Rp33.000".
+
+const fmt = new Intl.NumberFormat("id-ID");
+export const rupiah = (n) => `Rp${fmt.format(n)}`;
+
+const $ = (id) => document.getElementById(id);
+
+export function pasangLogo() {
+  document.querySelector("[data-logo]").innerHTML = logoSvg({ kelas: "logo-kecil" });
+  document.querySelector("[data-logo-besar]").innerHTML = logoSvg({ kelas: "logo-besar" });
+}
+
+/* ---------- Layar pembuka ---------- */
+export function tutupPembuka() {
+  const el = $("pembuka");
+  el.classList.add("selesai");
+  el.addEventListener("transitionend", () => el.remove(), { once: true });
+}
+
+export function pembukaGagal(pesan) {
+  const status = $("pembuka-status");
+  status.innerHTML = "";
+  const p = document.createElement("span");
+  p.textContent = pesan;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = "Muat ulang";
+  b.addEventListener("click", () => location.reload());
+  status.append(p, document.createElement("br"), b);
+  status.style.opacity = 1;
+}
+
+/* ---------- Petunjuk gestur (sekali) ---------- */
+export function tampilkanPetunjuk() {
+  const el = $("petunjuk");
+  el.hidden = false;
+  let sudah = false;
+  const sembunyi = () => {
+    if (sudah) return;
+    sudah = true;
+    el.classList.add("pudar");
+    setTimeout(() => (el.hidden = true), 600);
+  };
+  setTimeout(sembunyi, 7000);
+  document.getElementById("scene").addEventListener("pointerdown", sembunyi, { once: true });
+}
+
+/* ---------- Tab kategori ---------- */
+export function buatTab(kategori, saatPilih) {
+  const wadah = $("tab");
+  const tombol = kategori.map((k, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.role = "tab";
+    b.id = `tab-${k.id}`;
+    b.textContent = k.label;
+    b.setAttribute("aria-controls", "panel-menu");
+    b.addEventListener("click", () => saatPilih(i));
+    wadah.append(b);
+    return b;
+  });
+  // panah kiri/kanan berpindah tab (pola ARIA tablist)
+  wadah.addEventListener("keydown", (e) => {
+    const i = tombol.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+    if (j === null) return;
+    e.preventDefault();
+    const k = (j + tombol.length) % tombol.length;
+    tombol[k].focus();
+    saatPilih(k);
+  });
+  return {
+    aktifkan(i) {
+      tombol.forEach((b, j) => {
+        b.setAttribute("aria-selected", String(i === j));
+        b.tabIndex = i === j ? 0 : -1;
+      });
+      tombol[i].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      document.getElementById("panel-menu").setAttribute("aria-labelledby", tombol[i].id);
+    },
+  };
+}
+
+/* ---------- Daftar menu (chip) ---------- */
+export function isiDaftar(items, saatPilih) {
+  const ul = $("daftar");
+  ul.innerHTML = "";
+  ul.scrollLeft = 0;
+  return items.map((item, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span class="nama" translate="no"></span>${item.rekomendasi ? '<span class="bintang" aria-hidden="true">★</span><span class="sr-only">, rekomendasi</span>' : ""}<span class="harga"></span>`;
+    b.querySelector(".nama").textContent = item.nama;
+    b.querySelector(".harga").textContent = item.harga ? rupiah(item.harga) : "";
+    b.addEventListener("click", () => saatPilih(i, b));
+    li.append(b);
+    ul.append(li);
+    return b;
+  });
+}
+
+export function tampilkanBawah(tampil) {
+  document.querySelector(".bawah").classList.toggle("tersembunyi", !tampil);
+}
+
+export function tinggiBawah() {
+  return document.querySelector(".bawah").getBoundingClientRect().height;
+}
+
+/* ---------- Kartu info ---------- */
+const LABEL_SUHU = { ice: "Es", hot: "Panas" };
+
+export function buatKartu({ extra, saatTutup, saatUbah }) {
+  const el = $("kartu");
+  const tutup = $("kartu-tutup");
+  let itemAktif = null;
+  let opsi = null;
+  let pemicu = null;
+
+  tutup.addEventListener("click", () => saatTutup());
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") saatTutup();
+  });
+
+  function hargaTotal() {
+    if (!itemAktif.harga) return null;
+    return itemAktif.harga + (opsi.oat ? extra.oat.harga : 0);
+  }
+
+  function tulisHarga() {
+    const total = hargaTotal();
+    $("kartu-harga").textContent = total ? rupiah(total) : "Tanya kasir";
+    const catatan = [];
+    if (itemAktif.hargaBesar) catatan.push(`Ukuran besar ${rupiah(itemAktif.hargaBesar)}.`);
+    if (!itemAktif.hargaPasti) catatan.push("Harga masih perlu dicek ke kasir.");
+    catatan.push("Belum termasuk pajak.");
+    $("kartu-catatan").textContent = catatan.join(" ");
+  }
+
+  function isiPilihan() {
+    const wadah = $("kartu-pilihan");
+    wadah.innerHTML = "";
+    const p = itemAktif.pilihan;
+    if (!p) return;
+    if (p.suhu?.length > 1) {
+      const fs = document.createElement("fieldset");
+      fs.className = "segmen";
+      fs.innerHTML = "<legend>Penyajian</legend>";
+      for (const s of p.suhu) {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="suhu" value="${s}"><span>${LABEL_SUHU[s]}</span>`;
+        const input = label.querySelector("input");
+        input.checked = opsi.suhu === s;
+        input.addEventListener("change", () => {
+          opsi = { ...opsi, suhu: s };
+          saatUbah(opsi);
+        });
+        fs.append(label);
+      }
+      wadah.append(fs);
+    } else if (p.suhu?.length === 1) {
+      const info = document.createElement("p");
+      info.className = "teks-kecil";
+      info.style.margin = "0";
+      info.textContent = p.suhu[0] === "ice" ? "Disajikan dingin dengan es." : "Disajikan panas.";
+      wadah.append(info);
+    }
+    if (p.oat) {
+      const label = document.createElement("label");
+      label.className = "saklar";
+      label.innerHTML = `<input type="checkbox" role="switch"><span>Ganti dengan oat milk <span class="teks-kecil">+${rupiah(extra.oat.harga)}</span></span>`;
+      const input = label.querySelector("input");
+      input.checked = opsi.oat;
+      input.addEventListener("change", () => {
+        opsi = { ...opsi, oat: input.checked };
+        tulisHarga();
+        saatUbah(opsi);
+      });
+      wadah.append(label);
+    }
+  }
+
+  return {
+    buka(item, opsiAwal, elPemicu) {
+      itemAktif = item;
+      opsi = { ...opsiAwal };
+      pemicu = elPemicu ?? null;
+      $("kartu-nama").textContent = item.nama;
+      $("kartu-rekom").hidden = !item.rekomendasi;
+      $("kartu-komposisi").textContent = item.komposisiId || item.komposisi || "";
+      isiPilihan();
+      tulisHarga();
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add("terbuka"));
+      // fokus ke tombol tutup hanya bila dibuka lewat keyboard/daftar, supaya HP tidak memunculkan cincin fokus
+      if (pemicu) tutup.focus({ preventScroll: true });
+    },
+    tutup() {
+      el.classList.remove("terbuka");
+      const selesai = () => {
+        if (!el.classList.contains("terbuka")) el.hidden = true;
+      };
+      el.addEventListener("transitionend", selesai, { once: true });
+      setTimeout(selesai, 500);
+      pemicu?.focus({ preventScroll: true });
+      itemAktif = null;
+    },
+    get terbuka() {
+      return itemAktif !== null;
+    },
+    tinggi() {
+      return el.getBoundingClientRect().height;
+    },
+  };
+}
