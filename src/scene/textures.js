@@ -1,0 +1,181 @@
+import * as THREE from "three";
+import { gambarLogo } from "../ui/logo.js";
+
+// Semua tekstur dibuat/di-load di sini supaya mudah diaudit (ukuran, colorSpace, jumlah).
+// Aturan: tekstur warna -> SRGBColorSpace; tekstur data (bump/roughness) -> default (NoColorSpace).
+
+let maxAniso = 1;
+export function aturAnisotropy(renderer) {
+  // Anisotropy 4 cukup untuk meja yang dilihat miring; lebih tinggi tidak terasa di HP.
+  maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+}
+
+function kanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext("2d")];
+}
+
+function teksturKanvas(c, { warna = true, ulang = false } = {}) {
+  const t = new THREE.CanvasTexture(c);
+  if (warna) t.colorSpace = THREE.SRGBColorSpace;
+  if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = maxAniso;
+  return t;
+}
+
+/** Meja kayu pinus dari foto 21 (dipotong bagian bersih, 1024x768, ~70 KB). */
+export async function muatTeksturMeja(manager) {
+  const loader = new THREE.TextureLoader(manager);
+  const t = await loader.loadAsync(`${import.meta.env.BASE_URL}textures/meja-pinus.jpg`);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = maxAniso;
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+  return t;
+}
+
+/** Lantai keramik krem 60x60 (foto 09/11/18), dibuat prosedural: 1 ubin = 1 kanvas, di-repeat. */
+export function buatTeksturLantai() {
+  const [c, ctx] = kanvas(256, 256);
+  ctx.fillStyle = "#e7ddcc";
+  ctx.fillRect(0, 0, 256, 256);
+  // bintik halus seperti keramik glossy
+  const rnd = mulberry32(7);
+  for (let i = 0; i < 1400; i++) {
+    const a = 0.03 + rnd() * 0.05;
+    ctx.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(120,100,80,${a})`;
+    ctx.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+  // nat (grout) di tepi
+  ctx.strokeStyle = "#c9bda9";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, 253, 253);
+  const t = teksturKanvas(c, { ulang: true });
+  return t;
+}
+
+/** Dinding putih dengan lis/bangku biru di bawah (foto 13, 19). Satu kanvas memanjang. */
+export function buatTeksturDinding() {
+  const [c, ctx] = kanvas(64, 512);
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, "#f6f6f2");
+  g.addColorStop(0.62, "#f1f1ec");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 512);
+  ctx.fillStyle = "#5b7bb5"; // lis biru
+  ctx.fillRect(0, 512 * 0.8, 64, 512 * 0.2);
+  ctx.fillStyle = "#4d6aa0";
+  ctx.fillRect(0, 512 * 0.8, 64, 5);
+  const t = teksturKanvas(c, { ulang: true });
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+/** Permukaan atas tatakan: kayu walnut gelap dengan logo R·U·F digrafir terang. */
+export function buatTeksturTatakan() {
+  const [c, ctx] = kanvas(256, 256);
+  ctx.fillStyle = "#4a2c1d";
+  ctx.fillRect(0, 0, 256, 256);
+  const rnd = mulberry32(3);
+  for (let i = 0; i < 46; i++) {
+    const y = rnd() * 256;
+    ctx.strokeStyle = `rgba(${rnd() > 0.5 ? "30,15,8" : "110,70,45"},${0.25 + rnd() * 0.3})`;
+    ctx.lineWidth = 1 + rnd() * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(80, y + rnd() * 8 - 4, 170, y + rnd() * 8 - 4, 256, y + rnd() * 6 - 3);
+    ctx.stroke();
+  }
+  // ceruk (recess) tempat gelas: lingkaran sedikit lebih gelap
+  ctx.fillStyle = "rgba(20,10,5,0.28)";
+  ctx.beginPath();
+  ctx.arc(128, 118, 84, 0, Math.PI * 2);
+  ctx.fill();
+  // logo grafir di tepi depan
+  gambarLogo(ctx, 128 - 34, 214, 68, "rgba(214,178,140,0.85)");
+  return teksturKanvas(c);
+}
+
+/** Latte art di permukaan cangkir (crema + pola hati / rosetta). */
+export function buatTeksturLatteArt(warnaDasar = "#c79b6c", pola = "hati") {
+  const [c, ctx] = kanvas(256, 256);
+  const g = ctx.createRadialGradient(128, 128, 20, 128, 128, 128);
+  g.addColorStop(0, warnaDasar);
+  g.addColorStop(1, gelapkan(warnaDasar, 0.72));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = "#f6efe3";
+  if (pola === "hati") {
+    ctx.beginPath();
+    ctx.moveTo(128, 196);
+    ctx.bezierCurveTo(40, 140, 52, 64, 104, 70);
+    ctx.bezierCurveTo(120, 72, 128, 86, 128, 96);
+    ctx.bezierCurveTo(128, 86, 136, 72, 152, 70);
+    ctx.bezierCurveTo(204, 64, 216, 140, 128, 196);
+    ctx.fill();
+  } else if (pola === "rosetta") {
+    // rosetta: deret daun mengecil + garis tengah
+    for (let i = 0; i < 7; i++) {
+      const y = 70 + i * 18;
+      const w = 70 - i * 8;
+      ctx.beginPath();
+      ctx.ellipse(128, y, w, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillRect(126, 60, 4, 140);
+  }
+  return teksturKanvas(c);
+}
+
+/** Kartu meja "Scan for MENU" (foto 28) versi aplikasi: logo + tulisan. */
+export function buatTeksturKartuMeja() {
+  const [c, ctx] = kanvas(256, 384);
+  ctx.fillStyle = "#efe6d6";
+  ctx.fillRect(0, 0, 256, 384);
+  ctx.strokeStyle = "#1f2d4f";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(14, 14, 228, 356);
+  gambarLogo(ctx, 128 - 70, 58, 140, "#1f2d4f");
+  ctx.fillStyle = "#1f2d4f";
+  ctx.textAlign = "center";
+  ctx.font = "500 20px Jost, sans-serif";
+  ctx.fillText("COFFEE & EATERY", 128, 150);
+  ctx.font = "800 64px 'Big Shoulders Display', sans-serif";
+  ctx.fillText("MENU", 128, 250);
+  ctx.font = "500 18px Jost, sans-serif";
+  ctx.fillText("Menu 3D di HP kamu", 128, 300);
+  return teksturKanvas(c);
+}
+
+/** Bayangan kontak lembut (blob) di bawah tiap menu: murah, menambah kesan menapak. */
+export function buatTeksturBlob() {
+  const [c, ctx] = kanvas(128, 128);
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(40,25,10,0.55)");
+  g.addColorStop(0.55, "rgba(40,25,10,0.22)");
+  g.addColorStop(1, "rgba(40,25,10,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const t = teksturKanvas(c);
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
+  return t;
+}
+
+// --- util ---
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gelapkan(hex, f) {
+  const c = new THREE.Color(hex);
+  return `#${c.multiplyScalar(f).getHexString()}`;
+}
