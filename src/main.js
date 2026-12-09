@@ -13,9 +13,10 @@ import { buatMejaMenu } from "./scene/menuTable.js";
 import { buatKameraRig } from "./scene/cameraRig.js";
 import { pasangPicking } from "./interaction/picking.js";
 import { pilihanAwal } from "./models/index.js";
+import { muatModelGlb } from "./models/glb.js";
 import {
   pasangLogo, tutupPembuka, pembukaGagal, tampilkanPetunjuk,
-  buatTab, isiDaftar, tampilkanBawah, tinggiBawah, buatKartu,
+  buatTab, isiDaftar, tampilkanBawah, tinggiBawah, buatKartu, buatDaftarSemua,
 } from "./ui/ui.js";
 
 const MIN_PEMBUKA_MS = 1300; // biar animasi logo sempat terbaca, tapi tetap < 3 detik total
@@ -31,6 +32,7 @@ async function utama() {
   // Font dipakai juga di CanvasTexture kartu meja: tunggu sebelum menggambar.
   const [teksturMeja] = await Promise.all([
     muatTeksturMeja(),
+    muatModelGlb(), // model Blender (.glb); gagal -> model prosedural
     document.fonts.load("800 64px 'Big Shoulders Display'"),
     document.fonts.load("500 20px Jost"),
   ]);
@@ -59,6 +61,43 @@ async function utama() {
       if (opsi.suhu !== suhuSebelum) rig.fokus(menuFokus);
     },
   });
+
+  // Daftar semua menu (70 item): menu ber-model membuka kategorinya lalu kamera fokus;
+  // menu tanpa model membuka kartu info saja di atas daftar.
+  const semua = buatDaftarSemua({ menu: data.menu, saatPilih: pilihDariDaftar, saatTutup: tutupSemua });
+  const tombolSemua = document.getElementById("tombol-semua");
+  tombolSemua.addEventListener("click", () => bukaSemua(tombolSemua));
+
+  function bukaSemua(pemicu) {
+    if (kartu.terbuka) tutupFokus();
+    semua.buka(pemicu);
+    tampilkanBawah(false);
+    history.replaceState(null, "", "#semua");
+  }
+
+  function tutupSemua({ kembalikanFokus = true } = {}) {
+    if (!semua.terbuka) return;
+    if (kartu.terbuka) tutupFokus();
+    semua.tutup({ kembalikanFokus });
+    tampilkanBawah(true);
+    if (kategoriAktif >= 0) history.replaceState(null, "", `#${data.kategori[kategoriAktif].id}`);
+  }
+
+  function pilihDariDaftar(item, el) {
+    const k = data.kategori.findIndex((kat) => kat.tampil3d.includes(item.id));
+    if (k < 0) {
+      kartu.buka(item, pilihanAwal(item), el, { tanpa3d: true });
+      return;
+    }
+    tutupSemua({ kembalikanFokus: false });
+    const j = data.kategori[k].tampil3d.indexOf(item.id);
+    const pindah = k !== kategoriAktif;
+    pilihKategori(k);
+    // tunggu menu kategori baru selesai masuk (tween ±1 detik) supaya animasi skalanya tidak bertabrakan
+    const n = data.kategori[k].tampil3d.length;
+    const jeda = !pindah || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : (0.18 + (n - 1) * 0.06 + 0.7) * 1000;
+    setTimeout(() => bukaMenu(meja.menus[j], chip[j]), jeda);
+  }
 
   function aturOffsetUmum() {
     setup.aturOffsetBawah(tinggiBawah());
@@ -94,6 +133,7 @@ async function utama() {
   function tutupFokus({ tanpaKamera = false } = {}) {
     if (!kartu.terbuka) return;
     kartu.tutup();
+    if (!menuFokus) return; // kartu menu tanpa 3D (dari daftar semua menu): scene tidak berubah
     meja.lepasFokus();
     menuFokus = null;
     tampilkanBawah(true);
@@ -106,12 +146,14 @@ async function utama() {
     camera: setup.camera,
     ambilProxy: () => meja.proxies,
     saatKetuk: (menu) => {
+      if (semua.terbuka) return tutupSemua(); // daftar menutupi meja: ketukan di sisa scene menutup daftar
       if (menu === menuFokus) return;
       const j = meja.menus.indexOf(menu);
       bukaMenu(menu, null);
       chip[j]?.blur();
     },
     saatKetukKosong: () => {
+      if (semua.terbuka) return tutupSemua();
       if (kartu.terbuka) tutupFokus();
     },
   });
@@ -126,10 +168,16 @@ async function utama() {
   });
 
   const dariUrl = data.kategori.findIndex((k) => `#${k.id}` === location.hash);
+  const bukaSemuaDariUrl = location.hash === "#semua"; // QR/tautan langsung ke daftar lengkap
   pilihKategori(Math.max(0, dariUrl));
+  if (bukaSemuaDariUrl) bukaSemua(tombolSemua);
   window.addEventListener("hashchange", () => {
+    if (location.hash === "#semua") return bukaSemua(tombolSemua);
     const i = data.kategori.findIndex((k) => `#${k.id}` === location.hash);
-    if (i >= 0) pilihKategori(i);
+    if (i >= 0) {
+      tutupSemua({ kembalikanFokus: false });
+      pilihKategori(i);
+    }
   });
 
   // Kompilasi shader sebelum layar pembuka hilang supaya tidak tersendat di frame pertama

@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { materialWarna } from "../scene/materials.js";
 import { mulberry32 } from "../scene/textures.js";
 import { noise3, geserNoise, warnaiVerteks, smooth } from "./util.js";
+import { ambilGlb } from "./glb.js";
 
 // Makanan prosedural sederhana. Setiap fungsi mengembalikan Group yang dasarnya di y = 0.
 // Geometri dibuat sekali lalu di-cache karena menu yang sama bisa tampil berulang.
@@ -230,5 +231,249 @@ export function buatToast() {
   };
   g.add(susun(-0.022, 0.01, 0.2), susun(0.03, -0.012, Math.PI + 0.35));
   g.userData.tinggi = 0.045;
+  return g;
+}
+
+/* ---------------- Kentang goreng (shoestring) ---------------- */
+// Dipakai Chicken Parmigiana dan Mix Platter 1 (foto 2026-12-02): batang 6 mm, panjang 4,5-7 cm,
+// bertabur parsley kering. Satu InstancedMesh untuk kentang + satu untuk taburan (2 draw call).
+/**
+ * @param {object} o  pusat {x, z}, jari-jari elips {rx, rz}, jumlah, seed, arah (rotasi Y dominan)
+ */
+export function buatKentang({ x = 0, z = 0, rx = 0.035, rz = 0.03, jumlah = 34, seed = 1, arah = null, tinggiTumpuk = 0.022 } = {}) {
+  const g = new THREE.Group();
+  const geo = sekali("kentang", () => new RoundedBoxGeometry(0.006, 0.006, 0.058, 1, 0.0015));
+  const kentang = new THREE.InstancedMesh(geo, materialWarna("#ffffff", { roughness: 0.62 }), jumlah);
+  kentang.name = "kentang";
+  const acak = mulberry32(seed);
+  const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const p = new THREE.Vector3(), s = new THREE.Vector3();
+  const c = new THREE.Color(), dasar = new THREE.Color("#f1d47e"), gosong = new THREE.Color("#d9a650");
+  const atas = [];
+  for (let i = 0; i < jumlah; i++) {
+    // makin ke tengah tumpukan makin tinggi (gundukan)
+    const a = acak() * Math.PI * 2, r = Math.sqrt(acak());
+    const lapis = (1 - r) * tinggiTumpuk * (0.6 + acak() * 0.4);
+    p.set(x + Math.cos(a) * r * rx, 0.003 + lapis, z + Math.sin(a) * r * rz);
+    const ry = arah === null ? acak() * Math.PI : arah + (acak() - 0.5) * 1.3;
+    e.set((acak() - 0.5) * 0.5, ry, (acak() - 0.5) * 0.35);
+    q.setFromEuler(e);
+    s.set(1, 1, 0.75 + acak() * 0.45);
+    mt.compose(p, q, s);
+    kentang.setMatrixAt(i, mt);
+    kentang.setColorAt(i, c.copy(dasar).lerp(gosong, acak() * 0.6));
+    if (lapis > tinggiTumpuk * 0.25) atas.push(p.clone());
+  }
+  // taburan parsley kering di kentang yang berada di atas
+  const geoDaun = sekali("parsley", () => new THREE.BoxGeometry(0.0022, 0.0008, 0.0016));
+  const nDaun = Math.min(60, atas.length * 4);
+  const daun = new THREE.InstancedMesh(geoDaun, materialWarna("#4a6b2a", { roughness: 0.8 }), Math.max(nDaun, 1));
+  for (let i = 0; i < nDaun; i++) {
+    const t = atas[i % atas.length];
+    e.set(0, acak() * Math.PI, 0);
+    q.setFromEuler(e);
+    p.set(t.x + (acak() - 0.5) * 0.02, t.y + 0.0034, t.z + (acak() - 0.5) * 0.02);
+    mt.compose(p, q, s.set(1, 1, 1));
+    daun.setMatrixAt(i, mt);
+  }
+  daun.count = nDaun;
+  g.add(kentang, daun);
+  return g;
+}
+
+/* ---------------- Chicken Parmigiana ---------------- */
+// Foto 2026-12-02/03: tiga potong dada ayam berbalut tepung roti (±10 x 3,5 x 1,6 cm) ditumpuk
+// serong, saus tomat di atasnya, mozzarella meleleh yang dibakar (bintik gosong), kentang goreng
+// di kanan, slaw kol-wortel di kiri. Dirancang untuk piring lonjong 25 x 15 cm (tanpa skala).
+function geoAyamTepung() {
+  // segmen rapat (29 per sisi) supaya remah tepung dan olesan saus punya cukup verteks
+  const geo = new RoundedBoxGeometry(0.1, 0.016, 0.035, 14, 0.0075);
+  // lancipkan ujung-ujungnya supaya tidak seperti balok
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const k = 1 - 0.3 * Math.pow(Math.abs(x) / 0.05, 3);
+    pos.setZ(i, pos.getZ(i) * k);
+    pos.setY(i, pos.getY(i) * (0.85 + 0.15 * k));
+  }
+  geo.translate(0, 0.008, 0);
+  geserNoise(geo, { skala: 320, kuat: 0.0016, pusat: new THREE.Vector3(0, 0.008, 0) }); // remah tepung roti
+  geserNoise(geo, { skala: 70, kuat: 0.0018, pusat: new THREE.Vector3(0, 0.008, 0) }); // gumpalan
+  const terang = new THREE.Color("#cf8d43"), gelap = new THREE.Color("#93501f"), remah = new THREE.Color("#e6b469");
+  const saus = new THREE.Color("#a3301a");
+  warnaiVerteks(geo, (p, c) => {
+    const n = noise3(p.x * 400, p.y * 400, p.z * 400);
+    c.copy(terang).lerp(gelap, n * 0.8);
+    if (noise3(p.x * 900 + 3, p.y * 900, p.z * 900) > 0.72) c.copy(remah);
+    // saus tomat dioles di permukaan atas, tidak sampai ke ujung
+    const atas = smooth(0.011, 0.0145, p.y);
+    const tengah = 1 - smooth(0.03, 0.046, Math.abs(p.x + 0.004));
+    const tepi = noise3(p.x * 120, 7, p.z * 120);
+    if (atas * tengah * (0.35 + tepi) > 0.72) c.copy(saus).lerp(gelap, noise3(p.x * 300, 1, p.z * 300) * 0.4);
+  });
+  return geo;
+}
+
+function geoMozzarella() {
+  const geo = new THREE.SphereGeometry(0.03, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+  geo.scale(1.15, 0.24, 1);
+  // tepi leleh yang menetes ke sisi potongan ayam
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const r = Math.hypot(x / 1.15, z) / 0.03;
+    const tetes = smooth(0.75, 1, r) * (0.002 + 0.006 * noise3(x * 90, 0, z * 90));
+    pos.setY(i, pos.getY(i) - tetes);
+  }
+  geserNoise(geo, { skala: 110, kuat: 0.0012 });
+  const putih = new THREE.Color("#f3ead2"), krem = new THREE.Color("#e3cf98"), gosong = new THREE.Color("#5a3218");
+  warnaiVerteks(geo, (p, c) => {
+    c.copy(putih).lerp(krem, noise3(p.x * 150, 0, p.z * 150) * 0.6);
+    const bintik = noise3(p.x * 520 + 11, 0, p.z * 520);
+    if (p.y > 0.004 && bintik > 0.7) c.lerp(gosong, smooth(0.7, 0.86, bintik));
+  });
+  return geo;
+}
+
+function buatSlaw({ x, z, rx, rz, jumlah = 46, seed = 3 }) {
+  const geo = sekali("slaw", () => new THREE.BoxGeometry(0.0026, 0.0011, 0.03));
+  const slaw = new THREE.InstancedMesh(geo, materialWarna("#ffffff", { roughness: 0.55 }), jumlah);
+  slaw.name = "slaw";
+  const acak = mulberry32(seed);
+  const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const p = new THREE.Vector3(), s = new THREE.Vector3();
+  const wortel = new THREE.Color("#ee8432"), kol = new THREE.Color("#e9eed2"), c = new THREE.Color();
+  for (let i = 0; i < jumlah; i++) {
+    const a = acak() * Math.PI * 2, r = Math.sqrt(acak());
+    p.set(x + Math.cos(a) * r * rx, 0.001 + (1 - r) * 0.006 * acak(), z + Math.sin(a) * r * rz);
+    e.set((acak() - 0.5) * 0.4, acak() * Math.PI, (acak() - 0.5) * 0.4);
+    q.setFromEuler(e);
+    const isWortel = acak() < 0.55;
+    s.set(isWortel ? 1.3 : 1.8, 1, 0.6 + acak() * 0.8);
+    mt.compose(p, q, s);
+    slaw.setMatrixAt(i, mt);
+    slaw.setColorAt(i, c.copy(isWortel ? wortel : kol));
+  }
+  return slaw;
+}
+
+export function buatParmigiana() {
+  const g = new THREE.Group();
+  g.add(buatKentang({ x: 0.072, z: 0.002, rx: 0.03, rz: 0.04, jumlah: 36, seed: 7, arah: 0.2 }));
+  g.add(buatSlaw({ x: -0.082, z: 0.0, rx: 0.024, rz: 0.034 }));
+  g.userData.tinggi = 0.04;
+  g.userData.skalaLonjong = 1; // sudah seukuran piring lonjong asli
+
+  // Ayam bertepung + mozzarella: model Blender (public/models/parmigiana.glb) bila tersedia
+  const glb = ambilGlb("parmigiana");
+  if (glb) {
+    g.add(glb);
+    return g;
+  }
+  const geo = sekali("ayam-tepung", geoAyamTepung);
+  const mat = materialWarna("#ffffff", { roughness: 0.78, vertexColors: true });
+  // tiga potong ditumpuk serong, yang tengah menindih dua lainnya
+  const susunan = [
+    { p: [-0.02, 0, -0.024], ry: 0.62, rz: 0.0, rx: 0.0 },
+    { p: [-0.002, 0, 0.024], ry: 0.3, rz: 0.0, rx: 0.0 },
+    { p: [-0.012, 0.009, 0.0], ry: 0.48, rz: 0.02, rx: 0.06 },
+  ];
+  for (const s of susunan) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(...s.p);
+    m.rotation.set(s.rx, s.ry, s.rz);
+    g.add(m);
+  }
+  const mozza = new THREE.Mesh(sekali("mozzarella", geoMozzarella), materialWarna("#ffffff", { roughness: 0.42, vertexColors: true }));
+  mozza.position.set(0.016, 0.0245, 0.012); // menutup ujung depan potongan, seperti di foto
+  mozza.rotation.y = 0.46;
+  g.add(mozza);
+  return g;
+}
+
+/* ---------------- Mix Platter 1 ---------------- */
+// Foto 2026-12-02/01-02: kentang goreng, pop chicken (ayam potong dadu bertepung renyah, ±3 cm),
+// dan dua wonton goreng di atas kertas alas, di piring oval stainless.
+function geoPopChicken() {
+  const geo = new THREE.IcosahedronGeometry(0.014, 3);
+  geo.scale(1.1, 0.75, 0.95);
+  geserNoise(geo, { skala: 55, kuat: 0.0045 }); // bentuk tak beraturan
+  geserNoise(geo, { skala: 260, kuat: 0.0018 }); // kulit tepung bergerigi
+  geo.translate(0, 0.0095, 0);
+  const terang = new THREE.Color("#d9a052"), sedang = new THREE.Color("#b5712c"), gelap = new THREE.Color("#7f4518");
+  warnaiVerteks(geo, (p, c) => {
+    const n = noise3(p.x * 380, p.y * 380, p.z * 380);
+    c.copy(terang).lerp(sedang, n);
+    if (n > 0.68) c.lerp(gelap, 0.6); // celah tepung lebih gelap
+  });
+  return geo;
+}
+
+function geoWonton() {
+  // Kulit pangsit 8 x 8 cm dilipat: gundukan isi di tengah, sudut-sudut melengkung naik
+  // dan tepi bergelombang (kulit yang mengembang saat digoreng).
+  const geo = new THREE.PlaneGeometry(0.07, 0.07, 28, 28).rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    const isi = 0.013 * Math.exp(-(r * r) / (2 * 0.012 * 0.012));
+    const sudut = Math.max(Math.abs(x), Math.abs(z)) / 0.035; // 0 tengah, 1 tepi
+    const lengkung = 0.012 * Math.pow(sudut, 2.2);
+    const gelombang = 0.0025 * Math.sin(Math.atan2(z, x) * 7) * sudut;
+    // lipatan diagonal: setengah kulit sedikit lebih tinggi seperti tertangkup
+    const lipat = x + z > 0 ? 0.004 * smooth(0, 0.02, x + z) : 0;
+    pos.setY(i, 0.002 + isi + lengkung + gelombang + lipat);
+  }
+  geo.computeVertexNormals();
+  const kulit = new THREE.Color("#dcae6a"), coklat = new THREE.Color("#b67b3c"), gelembung = new THREE.Color("#ecca8e");
+  warnaiVerteks(geo, (p, c) => {
+    const tepi = smooth(0.012, 0.03, Math.max(Math.abs(p.x), Math.abs(p.z)));
+    c.copy(kulit).lerp(coklat, tepi * 0.7 + noise3(p.x * 200, 0, p.z * 200) * 0.25);
+    if (noise3(p.x * 700, 3, p.z * 700) > 0.74) c.copy(gelembung); // gelembung minyak
+  });
+  return geo;
+}
+
+export function buatMixPlatter() {
+  const g = new THREE.Group();
+  // kentang di separuh kanan (foto: separuh atas piring)
+  g.add(buatKentang({ x: 0.04, z: 0.0, rx: 0.042, rz: 0.042, jumlah: 46, seed: 13, arah: 0.15, tinggiTumpuk: 0.02 }));
+  g.userData.tinggi = 0.04;
+
+  // Pop chicken + wonton: model Blender (public/models/mix-platter.glb) bila tersedia
+  const glb = ambilGlb("mix-platter");
+  if (glb) {
+    g.add(glb);
+    return g;
+  }
+
+  const geoAyam = sekali("pop-chicken", geoPopChicken);
+  const matAyam = materialWarna("#ffffff", { roughness: 0.85, vertexColors: true });
+  const ayam = [
+    [-0.012, 0.022, 0.4, 1.0],
+    [-0.006, -0.016, 2.1, 0.92],
+    [-0.03, 0.002, 4.0, 1.05],
+    [0.004, 0.004, 5.2, 0.85],
+  ];
+  for (const [x, z, ry, s] of ayam) {
+    const m = new THREE.Mesh(geoAyam, matAyam);
+    m.position.set(x, 0, z);
+    m.rotation.y = ry;
+    m.scale.setScalar(s);
+    g.add(m);
+  }
+
+  const geoW = sekali("wonton", geoWonton);
+  const matW = materialWarna("#ffffff", { roughness: 0.55, vertexColors: true });
+  matW.side = THREE.DoubleSide;
+  const w1 = new THREE.Mesh(geoW, matW);
+  w1.position.set(-0.062, 0.0, 0.016);
+  w1.rotation.set(0.05, 0.6, -0.08);
+  const w2 = new THREE.Mesh(geoW, matW);
+  w2.position.set(-0.058, 0.003, -0.026);
+  w2.rotation.set(-0.06, 2.3, 0.1);
+  w2.scale.setScalar(0.92);
+  g.add(w1, w2);
   return g;
 }

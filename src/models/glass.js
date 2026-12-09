@@ -9,13 +9,13 @@ import { mulberry32 as mulberry } from "../scene/textures.js";
 // Isi gelas = SATU LatheGeometry dengan warna per-verteks: tiap lapisan (susu, espresso,
 // krim, dll.) punya warna sendiri dan batasnya dibaurkan halus (seperti espresso yang meresap).
 //
-// Gelas rocks (foto 2026-12-02/04-05, Purple Mood): pendek dan lebar, tinggi 9,2 cm, mulut Ø8 cm,
+// Gelas rocks (foto 2026-12-02/04-05, Purple Mood): diameter luar Ø7,5 cm (diukur langsung), tinggi ±8,6 cm,
 // dinding luar bergaris vertikal (flute) yang ujung atasnya melengkung seperti busur.
 
 const UKURAN = {
   normal: { tinggi: 0.15, rBawah: 0.029, rAtas: 0.035, dinding: 0.0024, dasar: 0.009 },
   pendek: { tinggi: 0.1, rBawah: 0.033, rAtas: 0.037, dinding: 0.0024, dasar: 0.008 },
-  rocks: { tinggi: 0.092, rBawah: 0.037, rAtas: 0.04, dinding: 0.0028, dasar: 0.011, flute: 22 },
+  rocks: { tinggi: 0.086, rBawah: 0.0355, rAtas: 0.0375, dinding: 0.0028, dasar: 0.011, flute: 22 },
 };
 const SEGMEN = 40;
 

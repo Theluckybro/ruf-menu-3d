@@ -60,6 +60,29 @@ label { touch-action: manipulation; }
 }
 .atas__logo svg { width: 64px; height: auto; display: block; color: var(--navy); }
 
+/* Tombol "Semua menu": satu-satunya kontrol di header, pojok kanan atas */
+.atas__semua {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: 12px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--krem);
+  color: var(--navy);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: inset 0 0 0 1px rgba(31, 45, 79, 0.12);
+  transition: background 0.2s;
+}
+.atas__semua:hover { background: var(--krem-2); }
+.atas__semua svg { width: 18px; height: 18px; stroke: var(--navy); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+
 .petunjuk {
   margin: 0;
   max-width: 30ch;
@@ -161,6 +184,143 @@ label { touch-action: manipulation; }
 .tab button:hover { opacity: 0.85; }
 .tab button:focus-visible { outline-color: var(--toska); outline-offset: -4px; }
 
+/* ---------- Daftar semua menu (sheet tinggi) ---------- */
+.semua {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(88vh, 88dvh);
+  display: flex;
+  flex-direction: column;
+  background: var(--krem);
+  color: var(--navy);
+  border-radius: 22px 22px 0 0;
+  transform: translateY(100%);
+  transition: transform var(--durasi) var(--kurva);
+  z-index: 5;
+}
+.semua.terbuka { transform: translateY(0); }
+.semua[hidden] { display: flex; visibility: hidden; }
+
+@media (min-width: 720px) {
+  .semua {
+    left: auto;
+    top: 0;
+    width: 420px;
+    height: auto;
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+  .semua.terbuka { transform: translateX(0); }
+}
+
+.semua__kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 6px;
+}
+.semua__judul {
+  margin: 0;
+  font-family: var(--huruf-judul);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.semua__judul:focus { outline: none; }
+
+.semua__cari {
+  margin: 6px 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--dinding);
+  box-shadow: inset 0 0 0 1.5px rgba(31, 45, 79, 0.25);
+}
+.semua__cari:focus-within { box-shadow: inset 0 0 0 2px var(--biru-lis); }
+.semua__cari svg { flex: 0 0 auto; width: 18px; height: 18px; stroke: var(--navy); stroke-width: 2; fill: none; stroke-linecap: round; opacity: 0.7; }
+.semua__cari input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px; /* >= 16px: iOS tidak memperbesar halaman saat mengetik */
+  color: var(--navy);
+  outline: none;
+}
+
+.semua__ket { margin: 8px 20px 4px; }
+
+.semua__isi {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px calc(16px + var(--aman-bawah));
+}
+.semua__grup h3 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 14px 12px 6px;
+  background: var(--krem);
+  font-family: var(--huruf-judul);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  z-index: 1;
+}
+.semua__grup ul { list-style: none; margin: 0; padding: 0; }
+
+.semua__menu {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.semua__menu:hover { background: var(--krem-2); }
+.semua__baris1 { display: flex; align-items: baseline; gap: 8px; }
+.semua__baris1 .nama { font-weight: 500; }
+.semua__baris1 .bintang { color: #2f8f94; font-size: 12px; }
+.semua__baris1 .harga {
+  margin-left: auto;
+  padding-left: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lencana3d {
+  align-self: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--toska);
+  color: #2b7478;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.semua__komposisi {
+  font-size: 13px;
+  opacity: 0.74;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* ---------- Kartu info (bottom sheet) ---------- */
 .kartu {
   position: fixed;
@@ -178,6 +338,8 @@ label { touch-action: manipulation; }
   overscroll-behavior: contain;
 }
 .kartu.terbuka { transform: translateY(0); }
+.kartu { z-index: 6; } /* di atas daftar semua menu */
+.kartu--tanpa3d { box-shadow: 0 -1px 0 rgba(31, 45, 79, 0.15); }
 .kartu[hidden] { display: block; visibility: hidden; }
 
 @media (min-width: 720px) {
@@ -231,6 +393,8 @@ label { touch-action: manipulation; }
 .kartu__rekomendasi svg { width: 16px; height: 16px; fill: #2f8f94; }
 
 .kartu__komposisi { margin: 10px 0 0; max-width: 45ch; }
+.kartu__tanpa3d { margin: 8px 0 0; }
+.kartu__tanpa3d[hidden] { display: none; }
 
 .kartu__pilihan { margin-top: 14px; display: grid; gap: 12px; }
 .kartu__pilihan:empty { display: none; }

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering } from "./textures.js";
+import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering, buatTeksturKertasRuf } from "./textures.js";
 
 // Material dibagi (shared) antar model supaya tidak ada program/uniform ganda.
 // Daftar material yang dipakai (syarat "material berbeda"):
@@ -10,6 +10,7 @@ import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering } from "./t
 //  kayu      -> MeshStandardMaterial + map foto (meja) / CanvasTexture (tatakan)
 //  es batu   -> MeshPhysicalMaterial opak berkilau (clearcoat), terlihat lewat refraksi kaca
 //  busa      -> MeshStandardMaterial roughness tinggi (busa Purple Mood)
+//  stainless -> MeshStandardMaterial metalness 1, memantulkan environment map (piring Mix Platter)
 
 let cache = null;
 
@@ -71,6 +72,9 @@ export function materialBersama() {
   const busa = new THREE.MeshStandardMaterial({ color: 0xeee8f0, roughness: 0.85 });
   const jerukKering = new THREE.MeshStandardMaterial({ map: buatTeksturJerukKering(), roughness: 0.7 });
   const kulitJerukKering = new THREE.MeshStandardMaterial({ color: 0x3b3324, roughness: 0.7 });
+  // Piring oval stainless Mix Platter (foto 2026-12-02/01-02): logam, pantulan agak kabur
+  const stainless = new THREE.MeshStandardMaterial({ color: 0xd4d7da, metalness: 1, roughness: 0.26, envMapIntensity: 2.2 });
+  const kertasRuf = new THREE.MeshStandardMaterial({ map: buatTeksturKertasRuf(), roughness: 0.92, side: THREE.DoubleSide });
 
   const blob = new THREE.MeshBasicMaterial({
     map: buatTeksturBlob(),
@@ -84,7 +88,7 @@ export function materialBersama() {
 
   cache = {
     kaca, kacaBeku, es, cairan, keramikToska, keramikPutih, sedotan, kayuWalnut, tatakanAtas, kayuNampan,
-    kayuTerang, busa, jerukKering, kulitJerukKering, blob, proxy,
+    kayuTerang, busa, jerukKering, kulitJerukKering, stainless, kertasRuf, blob, proxy,
   };
   return cache;
 }

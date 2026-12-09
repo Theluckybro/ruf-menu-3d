@@ -62,6 +62,7 @@ export function buatModelMenu(item, opsi = pilihanAwal(item)) {
   const m = materialBersama();
   const inti = modelInti(item, opsi);
   const { tinggi, jejak } = inti.userData;
+  const jejakZ = inti.userData.jejakZ ?? jejak; // piring lonjong: jejak elips
 
   const menu = new THREE.Group();
   menu.name = `menu:${item.id}`;
@@ -72,14 +73,14 @@ export function buatModelMenu(item, opsi = pilihanAwal(item)) {
 
   geoBlob ??= new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const blob = new THREE.Mesh(geoBlob, m.blob);
-  blob.scale.setScalar(jejak * 2.6);
+  blob.scale.set(jejak * 2.6, 1, jejakZ * 2.6);
   blob.position.y = 0.0006;
   blob.renderOrder = -1;
   menu.add(blob);
 
   geoProxy ??= new THREE.CylinderGeometry(1, 1, 1, 12).translate(0, 0.5, 0);
   const proxy = new THREE.Mesh(geoProxy, m.proxy);
-  proxy.scale.set(jejak, tinggi + 0.01, jejak);
+  proxy.scale.set(jejak, tinggi + 0.01, jejakZ);
   proxy.userData.menu = menu;
   menu.add(proxy);
 
