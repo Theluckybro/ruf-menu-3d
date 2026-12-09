@@ -186,8 +186,11 @@ export function buatKartu({ extra, saatTutup, saatUbah }) {
   }
 
   return {
-    buka(item, opsiAwal, elPemicu) {
+    /** tanpa3d: menu dibuka dari daftar lengkap dan belum punya model (kartu saja, tanpa kamera). */
+    buka(item, opsiAwal, elPemicu, { tanpa3d = false } = {}) {
       itemAktif = item;
+      el.classList.toggle("kartu--tanpa3d", tanpa3d);
+      $("kartu-tanpa3d").hidden = !tanpa3d;
       opsi = { ...opsiAwal };
       pemicu = elPemicu ?? null;
       $("kartu-nama").textContent = item.nama;
@@ -215,6 +218,121 @@ export function buatKartu({ extra, saatTutup, saatUbah }) {
     },
     tinggi() {
       return el.getBoundingClientRect().height;
+    },
+  };
+}
+
+/* ---------- Daftar semua menu ---------- */
+// Semua menu dari menu cetak (70 item), dikelompokkan per bagian seperti di menu cetak RUF.
+// Menu yang punya model 3D diberi tanda "3D"; yang belum tetap bisa dibuka untuk harga & komposisi.
+const LABEL_BAGIAN = {
+  SGNTR: "Signature",
+  Coffee: "Coffee",
+  Matcha: "Matcha",
+  Chocolate: "Chocolate",
+  RFRSHMNT: "Refreshment",
+  "Today Special": "Today Special · teh panas",
+  WSTRN: "Western",
+  Asians: "Asian",
+  "Rice Bowl": "Rice Bowl",
+  Snacks: "Snacks",
+  Toast: "Toast",
+  Dessert: "Dessert",
+  Pastry: "Pastry",
+};
+
+const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
+  const el = $("semua");
+  const isi = $("semua-isi");
+  const cari = $("semua-cari");
+  const ket = $("semua-ket");
+  let pemicu = null;
+  let terbuka = false;
+
+  // kelompokkan sesuai urutan kemunculan di menu cetak
+  const grup = new Map();
+  for (const item of menu) {
+    if (!grup.has(item.bagian)) grup.set(item.bagian, []);
+    grup.get(item.bagian).push(item);
+  }
+
+  const baris = [];
+  for (const [bagian, items] of grup) {
+    const sec = document.createElement("section");
+    sec.className = "semua__grup";
+    const h = document.createElement("h3");
+    h.textContent = LABEL_BAGIAN[bagian] ?? bagian;
+    const ul = document.createElement("ul");
+    sec.append(h, ul);
+    for (const item of items) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "semua__menu";
+      b.innerHTML =
+        `<span class="semua__baris1"><span class="nama" translate="no"></span>` +
+        (item.rekomendasi ? '<span class="bintang" aria-hidden="true">★</span><span class="sr-only">, rekomendasi</span>' : "") +
+        (item.model ? '<span class="lencana3d">3D</span><span class="sr-only">, ada tampilan 3D</span>' : "") +
+        `<span class="harga"></span></span><span class="semua__komposisi"></span>`;
+      b.querySelector(".nama").textContent = item.nama;
+      b.querySelector(".harga").textContent = item.harga ? rupiah(item.harga) + (item.hargaPasti ? "" : "?") : "–";
+      const komposisi = item.komposisiId || item.komposisi;
+      const k = b.querySelector(".semua__komposisi");
+      if (komposisi) k.textContent = komposisi;
+      else k.remove();
+      b.addEventListener("click", () => saatPilih(item, b));
+      li.append(b);
+      ul.append(li);
+      baris.push({ li, sec, teks: normal(`${item.nama} ${item.komposisi} ${item.komposisiId ?? ""}`) });
+    }
+    isi.append(sec);
+  }
+
+  function saring() {
+    const q = normal(cari.value.trim());
+    let n = 0;
+    for (const r of baris) {
+      const cocok = !q || r.teks.includes(q);
+      r.li.hidden = !cocok;
+      if (cocok) n++;
+    }
+    for (const sec of isi.children) sec.hidden = ![...sec.querySelectorAll("li")].some((li) => !li.hidden);
+    ket.textContent = q
+      ? n ? `${n} menu cocok dengan "${cari.value.trim()}".` : `Tidak ada menu yang cocok dengan "${cari.value.trim()}".`
+      : `${menu.length} menu, ${menu.filter((m) => m.model).length} di antaranya bisa dilihat 3D. Harga belum termasuk pajak.`;
+  }
+  cari.addEventListener("input", saring);
+  saring();
+
+  $("semua-tutup").addEventListener("click", () => saatTutup());
+  el.addEventListener("keydown", (e) => {
+    // Escape menutup daftar, kecuali sedang menutup kartu di atasnya (kartu menangani sendiri)
+    if (e.key === "Escape" && !$("kartu").contains(e.target)) saatTutup();
+  });
+
+  return {
+    buka(elPemicu) {
+      pemicu = elPemicu ?? null;
+      terbuka = true;
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add("terbuka"));
+      $("semua-judul").setAttribute("tabindex", "-1");
+      $("semua-judul").focus({ preventScroll: true });
+    },
+    tutup({ kembalikanFokus = true } = {}) {
+      terbuka = false;
+      el.classList.remove("terbuka");
+      const selesai = () => {
+        if (!terbuka) el.hidden = true;
+      };
+      el.addEventListener("transitionend", selesai, { once: true });
+      setTimeout(selesai, 500);
+      if (kembalikanFokus) pemicu?.focus({ preventScroll: true });
+    },
+    get terbuka() {
+      return terbuka;
     },
   };
 }

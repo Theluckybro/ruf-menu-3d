@@ -25,7 +25,8 @@ ada di repo kuliah yang privat.
 Di jaringan yang menolak sertifikat npm, jalankan dulu `$env:NODE_OPTIONS = '--use-system-ca'`.
 
 Membuka kategori tertentu langsung lewat URL (berguna untuk QR terpisah): `…/#coffee`, `#matcha`,
-`#non-coffee`, `#food`, `#signature`.
+`#non-coffee`, `#food`, `#snack`, `#signature`.
+`#semua` membuka daftar lengkap semua menu.
 
 Data menu (`src/data/menu.json`) dibuat dari `MENU.md` (daftar menu yang disalin dari menu cetak RUF).
 Setelah MENU.md diubah:
@@ -44,6 +45,7 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Menu lain mengecil dan minggir saat satu menu difokus | `menuTable.js` `minggir()` |
 | | Ganti Es/Panas: model lama mengecil-berputar, model baru tumbuh | `menuTable.js` `gantiModel()` |
 | | Hierarki objek: menu → grup "putar" → gelas → tatakan/cairan/es/sedotan | [`src/models/index.js`](src/models/index.js) `buatModelMenu()` |
+| | Model Blender (.glb) memakai duplikat bertaut: satu mesh ayam/wonton digambar beberapa kali dengan matriks transformasi berbeda | [`blender/buat-model.py`](blender/buat-model.py) `salin_tertaut()` |
 | | Es batu: satu `InstancedMesh` dengan matriks per kubus (`Matrix4.compose`) | [`src/models/glass.js`](src/models/glass.js) `buatGelas()` |
 | **Kontrol kamera** | OrbitControls: geser satu jari = putar, cubit = zoom; tanpa pan; damping | [`src/scene/setup.js`](src/scene/setup.js) `buatSetup()` |
 | | Batas kamera: sudut polar maks ~70° (tidak menembus meja), jarak min/maks | `setup.js`, [`src/scene/cameraRig.js`](src/scene/cameraRig.js) `batasUmum()` |
@@ -56,15 +58,19 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Cairan berlapis: satu `LatheGeometry` dengan warna per-verteks, batas lapisan dibaurkan | `glass.js` `geoCairan()` |
 | | Keramik toska & putih: `MeshPhysicalMaterial` clearcoat | `materials.js` `keramikToska`, `keramikPutih` |
 | | Kayu meja (map foto), kayu walnut tatakan, makanan (vertex color + noise) | `environment.js`, [`src/models/food.js`](src/models/food.js) |
+| | Logam stainless (metalness 1) yang memantulkan environment map: piring Mix Platter 1 | `materials.js` `stainless`, [`src/models/plate.js`](src/models/plate.js) |
 | | Tone mapping Neutral (warna merek tetap setia) | `setup.js` |
 | **Pemetaan tekstur** | Meja: foto 21 (dipotong, 1024×768) dengan UV `ExtrudeGeometry` dipetakan lewat `repeat`/`offset` | [`src/scene/textures.js`](src/scene/textures.js) `muatTeksturMeja()`, `environment.js` |
 | | Logo R·U·F digrafir di tatakan gelas (CanvasTexture) | `textures.js` `buatTeksturTatakan()`, [`src/ui/logo.js`](src/ui/logo.js) |
 | | Kartu meja "MENU" berlogo (CanvasTexture) | `textures.js` `buatTeksturKartuMeja()` |
+| | Tekstur warna hasil *bake* Blender (UV Smart Project → bake Cycles → JPEG di dalam .glb): ayam tepung, mozzarella, pop chicken, wonton | [`blender/buat-model.py`](blender/buat-model.py) `material_bake()` |
+| | Kertas alas "R·U·F · ARE U FINE ?" (CanvasTexture) pada bidang yang verteksnya mengikuti lekuk piring | `textures.js` `buatTeksturKertasRuf()`, `plate.js` `geoKertasAlas()` |
 | | Lantai keramik 60×60 (tekstur ubin di-repeat) dan dinding putih berlis biru | `textures.js` `buatTeksturLantai()`, `buatTeksturDinding()` |
 | | Latte art (hati/rosetta) di permukaan cangkir | `textures.js` `buatTeksturLatteArt()` |
 | **Interaktivitas** | Ketuk menu (raycasting ke proxy silinder; ketuk dibedakan dari geser) | [`src/interaction/picking.js`](src/interaction/picking.js) |
 | | Kartu info: nama, ★ rekomendasi, komposisi, harga Rp | [`src/ui/ui.js`](src/ui/ui.js) `buatKartu()` |
 | | Tab kategori (bisa panah kiri/kanan) + daftar menu yang bisa diketuk | `ui.js` `buatTab()`, `isiDaftar()` |
+| | Daftar semua menu (70 item, dikelompokkan seperti menu cetak, bisa dicari nama/bahan). Menu ber-model 3D (tanda "3D") membuka kategorinya dan kamera terbang ke menu itu; menu lain membuka kartu harga & komposisi | `ui.js` `buatDaftarSemua()`, `main.js` `pilihDariDaftar()` |
 | | Kustomisasi: Es/Panas (gelas ↔ cangkir, es muncul/hilang) dan oat milk (warna susu + harga +Rp10.000) | `ui.js` `isiPilihan()`, `models/index.js` `modelInti()`, `glass.js` `warnaLapisan()` |
 
 ## Struktur
@@ -72,19 +78,49 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 ```
 src/
   main.js               alur aplikasi: pembuka -> scene -> kategori -> fokus/kartu
-  data/menu.json        hasil konversi MENU.md (70 menu, 22 punya model 3D)
+  data/menu.json        hasil konversi MENU.md (70 menu, 24 punya model 3D)
   anim/tween.js         tween kecil + easing (tanpa library)
   scene/                renderer & loop, ruang & cahaya, tekstur, material, tata letak meja, kamera
-  models/               model prosedural sementara, satu modul per jenis (ganti dengan .glb nanti)
+  models/               model prosedural per jenis + glb.js (memuat model Blender, cadangan: prosedural)
   interaction/          raycasting ketuk
   ui/                   logo, tab, daftar, kartu info
 public/textures/        meja-pinus.jpg (dari foto 21, 1024×768, 66 KB)
+public/models/          parmigiana.glb, mix-platter.glb (hasil blender/buat-model.py)
+blender/                buat-model.py (skrip Blender: geometri, UV, bake tekstur, ekspor GLB)
 scripts/                menu-md-ke-json.py
 ```
 
-Mengganti model dengan `.glb` dari Blender: ubah `modelInti()` di `src/models/index.js`
-(mis. `GLTFLoader` dengan kunci `item.id`). Sisa aplikasi hanya memakai `userData.tinggi` dan
-`userData.jejak` (tinggi dan jari-jari alas model, dalam meter).
+## Model Blender
+
+Bagian makanan yang paling butuh detail permukaan dibuat di Blender 5.3 lewat skrip Python,
+jadi bisa dibuat ulang kapan saja dan setiap langkahnya tercatat:
+
+| File | Isi | Ukuran |
+|---|---|---|
+| `public/models/parmigiana.glb` | 3 potong ayam bertepung roti (1 mesh, 3 duplikat bertaut) + mozzarella dibakar | ±275 KB |
+| `public/models/mix-platter.glb` | 4 pop chicken (1 mesh) + 2 wonton goreng (1 mesh) | ±235 KB |
+
+Alur di [`blender/buat-model.py`](blender/buat-model.py):
+1. Geometri dengan bmesh: bola ikosahedron diubah jadi superelipsoid (balok membulat) atau grid
+   yang dilengkungkan, lalu digeser noise Perlin (`mathutils.noise`) di 2–3 skala: gumpalan, remah, butir.
+2. Decimate (Collapse) supaya ringan di HP, lalu UV dengan Smart UV Project.
+3. Warna dibangun dengan node shader prosedural (Noise Texture, Map Range, Mix):
+   remah terang/gelap, olesan saus tomat di permukaan atas, bintik gosong keju, gelembung minyak wonton.
+4. Warna di-*bake* (Cycles, Diffuse → Color) ke tekstur gambar, lalu material diganti Principled BSDF +
+   tekstur itu, karena node prosedural tidak bisa dibaca glTF/three.js.
+5. Ekspor GLB (Y ke atas, tekstur JPEG). Duplikat bertaut membuat mesh disimpan sekali.
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P blender/buat-model.py -- public/models
+```
+
+Argumen kedua (opsional) adalah folder untuk menyimpan file `.blend` agar bisa dibuka dan diedit manual.
+Di aplikasi, [`src/models/glb.js`](src/models/glb.js) memuat GLB saat layar pembuka. Kentang goreng, slaw,
+piring, dan kertas alas tetap prosedural (kentang sebagai `InstancedMesh` jauh lebih hemat). Kalau GLB gagal
+dimuat, `food.js` memakai versi prosedural ayam/keju/pop chicken/wonton.
+
+Menambah model `.glb` lain: daftarkan di `DAFTAR` (`glb.js`), lalu ambil dengan `ambilGlb(kunci)` di modelnya.
+Sisa aplikasi hanya memakai `userData.tinggi` dan `userData.jejak` (tinggi dan jari-jari alas model, dalam meter).
 
 ## Performa (diukur 25 Nov 2026, viewport 375×812, pixel ratio 1,75)
 
@@ -99,6 +135,8 @@ Mengganti model dengan `.glb` dari Blender: ubah `modelInti()` di `src/models/in
 Draw call di atas sudah termasuk pass bayangan dan pass transmisi kaca. 13 tekstur, 16–19 program shader.
 Unduhan build: JS 211 KB gzip (sebagian besar Three.js), font 45 KB (woff2, latin saja),
 tekstur meja 66 KB → diperkirakan < 3 detik di 4G.
+Per 9 Des 2026: JS 229 KB gzip (ditambah GLTFLoader) dan model Blender ±510 KB; angka draw call di atas
+belum diukur ulang sejak tab Snack dan model Blender ditambahkan.
 
 Langkah hemat yang dipakai:
 - render hanya saat ada yang bergerak (kamera, tween, menu berputar); bayangan juga diperbarui hanya saat itu
@@ -116,7 +154,10 @@ Screenshot pengujian ada di [`docs/screenshot/`](docs/screenshot/). Belum diuji 
 - **Menu yang tampil 3D** per kategori dipilih dari menu bertanda ★ dan kandidat di MENU.md
   (`URUTAN_3D` di `scripts/menu-md-ke-json.py`). Menu lain sudah ada di `menu.json` tapi belum punya model.
 - **Kategori aplikasi**: Chocolate, RFRSHMNT, dan Today Special digabung jadi "Non-coffee";
-  WSTRN, Asians, Rice Bowl, Snacks, Toast, Dessert, dan Pastry jadi "Food".
+  WSTRN, Asians, Rice Bowl jadi "Food"; Snacks, Toast, Dessert, dan Pastry jadi "Snack"
+  (dipisah 9 Des 2026 karena satu tab maksimal 5 menu 3D).
+- **Piring**: semua makanan berpiring memakai piring putih lonjong 25 × 15 cm (diukur di RUF).
+  Mix Platter 1 memakai piring oval stainless ±23 × 16 cm (perkiraan dari foto, belum diukur).
 - **Semua menu SGNTR dianggap rekomendasi** (judul bagiannya berbintang di menu cetak).
 - **Harga Es dan Panas sama**; oat milk +Rp10.000 (dari "Extra: oat milk +10"). Minuman yang di menu
   cetak hanya "on the rock"/beku (Dirty Latte, Mont Blanc, refreshment) hanya tersedia Es.
@@ -131,6 +172,7 @@ Screenshot pengujian ada di [`docs/screenshot/`](docs/screenshot/). Belum diuji 
 
 ## Belum dikerjakan
 
-- Model `.glb` dari Blender (saat ini prosedural); foto menu asli dari 4 sisi masih ditunggu.
+- Model Blender baru untuk Chicken Parmigiana dan Mix Platter 1; menu lain masih prosedural.
+  Foto menu asli dari 4 sisi masih ditunggu.
 - Uji di HP fisik dan validasi ke mitra.
-- Menu tanpa model 3D belum bisa dilihat di aplikasi (hanya di `menu.json`).
+- 46 menu belum punya model 3D (tetap bisa dibuka dari "Semua menu" untuk harga dan komposisi).

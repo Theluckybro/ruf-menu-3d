@@ -234,3 +234,38 @@ export function buatTeksturJerukKering() {
   ctx.fill();
   return teksturKanvas(c);
 }
+
+/**
+ * Kertas alas Mix Platter (foto 2026-12-02/01): kertas putih bermotif baris-baris biru
+ * "R·U·F" dan "ARE U FINE ?" yang miring. 512 px, sekali pakai (tidak di-repeat).
+ */
+export function buatTeksturKertasRuf() {
+  const [c, ctx] = kanvas(512, 512);
+  ctx.fillStyle = "#f6f6f1";
+  ctx.fillRect(0, 0, 512, 512);
+  const biru = "#2f5ca8";
+  ctx.save();
+  ctx.translate(256, 256);
+  ctx.rotate(-Math.PI / 2 + 0.02);
+  ctx.translate(-380, -380);
+  ctx.fillStyle = biru;
+  ctx.font = "600 30px Jost, 'Century Gothic', sans-serif";
+  ctx.textBaseline = "middle";
+  for (let baris = 0; baris < 12; baris++) {
+    const y = 40 + baris * 64;
+    let x = (baris % 2) * -90;
+    while (x < 760) {
+      gambarLogo(ctx, x, y - 14, 74, biru);
+      ctx.fillText("·  ARE U FINE ?", x + 92, y);
+      x += 330;
+    }
+  }
+  ctx.restore();
+  // serat kertas tipis
+  const rnd = mulberry32(17);
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(120,120,110,${0.03 + rnd() * 0.04})`;
+    ctx.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 2, 1);
+  }
+  return teksturKanvas(c);
+}

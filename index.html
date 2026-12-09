@@ -14,6 +14,10 @@
     <header class="atas">
       <h1 class="sr-only" translate="no">Menu 3D RUF Coffee &amp; Eatery</h1>
       <span class="atas__logo" data-logo translate="no"></span>
+      <button class="atas__semua" id="tombol-semua" type="button" aria-haspopup="dialog" aria-controls="semua">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+        Semua menu
+      </button>
       <p class="petunjuk" id="petunjuk" hidden>Geser untuk memutar meja, cubit untuk zoom. Ketuk menu untuk melihat detail.</p>
     </header>
 
@@ -23,6 +27,22 @@
       </div>
       <div class="tab" id="tab" role="tablist" aria-label="Kategori menu"></div>
     </nav>
+
+    <section class="semua" id="semua" role="dialog" aria-modal="true" aria-labelledby="semua-judul" hidden>
+      <div class="semua__kepala">
+        <h2 class="semua__judul" id="semua-judul">Semua menu</h2>
+        <button class="kartu__tutup" id="semua-tutup" type="button" aria-label="Tutup daftar menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <label class="semua__cari">
+        <span class="sr-only">Cari menu</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <input id="semua-cari" type="search" placeholder="Cari nama atau bahan, mis. matcha" autocomplete="off" enterkeyhint="search" />
+      </label>
+      <p class="semua__ket teks-kecil" id="semua-ket" aria-live="polite"></p>
+      <div class="semua__isi" id="semua-isi"></div>
+    </section>
 
     <section class="kartu" id="kartu" role="dialog" aria-modal="false" aria-labelledby="kartu-nama" hidden>
       <div class="kartu__kepala">
@@ -36,6 +56,7 @@
         Rekomendasi RUF
       </p>
       <p class="kartu__komposisi" id="kartu-komposisi"></p>
+      <p class="kartu__tanpa3d teks-kecil" id="kartu-tanpa3d" hidden>Tampilan 3D menu ini belum tersedia.</p>
       <div class="kartu__pilihan" id="kartu-pilihan"></div>
       <div class="kartu__kaki">
         <p class="kartu__harga" id="kartu-harga" aria-live="polite"></p>

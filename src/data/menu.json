@@ -47,9 +47,17 @@
       "id": "food",
       "label": "Food",
       "tampil3d": [
-        "butter-croissant",
+        "chicken-parmigiana",
         "spaghetti-bolognese",
-        "nasi-goreng-jawa",
+        "nasi-goreng-jawa"
+      ]
+    },
+    {
+      "id": "snack",
+      "label": "Snack",
+      "tampil3d": [
+        "mix-platter-1",
+        "butter-croissant",
         "singaporean-toast"
       ]
     }
@@ -844,7 +852,13 @@
       "harga": 45000,
       "hargaPasti": true,
       "rekomendasi": true,
-      "komposisi": "Breaded fried chicken breast, marinated tomatoes, mozzarella cheese, and fries"
+      "komposisi": "Breaded fried chicken breast, marinated tomatoes, mozzarella cheese, and fries",
+      "komposisiId": "Dada ayam goreng bertepung roti, saus tomat, keju mozzarella, kentang goreng, dan slaw.",
+      "model": {
+        "jenis": "piring",
+        "isi": "parmigiana",
+        "piring": "lonjong"
+      }
     },
     {
       "id": "spaghetti-bolognese",
@@ -858,7 +872,8 @@
       "komposisiId": "Daging cincang dengan saus tomat, disajikan dengan roti bawang putih.",
       "model": {
         "jenis": "piring",
-        "isi": "spaghetti"
+        "isi": "spaghetti",
+        "piring": "lonjong"
       }
     },
     {
@@ -893,7 +908,8 @@
       "komposisiId": "Nasi, potongan ayam, telur ceplok, saus jawa racikan RUF, dan kerupuk.",
       "model": {
         "jenis": "piring",
-        "isi": "nasi-goreng"
+        "isi": "nasi-goreng",
+        "piring": "lonjong"
       }
     },
     {
@@ -1019,17 +1035,23 @@
     {
       "id": "mix-platter-1",
       "nama": "Mix Platter 1",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 38000,
       "hargaPasti": true,
       "rekomendasi": true,
-      "komposisi": "Pop chicken, french fries, wonton"
+      "komposisi": "Pop chicken, french fries, wonton",
+      "komposisiId": "Pop chicken, kentang goreng, dan wonton goreng.",
+      "model": {
+        "jenis": "piring",
+        "isi": "mix-platter",
+        "piring": "stainless"
+      }
     },
     {
       "id": "mix-platter-2",
       "nama": "Mix Platter 2",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 35000,
       "hargaPasti": true,
@@ -1039,7 +1061,7 @@
     {
       "id": "banana-fry",
       "nama": "Banana fry",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": true,
@@ -1049,7 +1071,7 @@
     {
       "id": "pop-chicken",
       "nama": "Pop Chicken",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": true,
@@ -1059,7 +1081,7 @@
     {
       "id": "french-fries",
       "nama": "French fries",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": true,
@@ -1069,7 +1091,7 @@
     {
       "id": "traditional-singkong-goreng",
       "nama": "Traditional singkong goreng",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": true,
@@ -1079,7 +1101,7 @@
     {
       "id": "crispy-wonton",
       "nama": "Crispy wonton",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 30000,
       "hargaPasti": true,
@@ -1089,7 +1111,7 @@
     {
       "id": "bakwan-crunch",
       "nama": "Bakwan crunch",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": true,
@@ -1099,7 +1121,7 @@
     {
       "id": "garlic-butter-bread",
       "nama": "Garlic Butter Bread",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Snacks",
       "harga": 25000,
       "hargaPasti": false,
@@ -1109,7 +1131,7 @@
     {
       "id": "singaporean-toast",
       "nama": "Singaporean Toast",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Toast",
       "harga": 23000,
       "hargaPasti": true,
@@ -1118,13 +1140,14 @@
       "komposisiId": "Roti gandum, mentega, dan selai kaya.",
       "model": {
         "jenis": "piring",
-        "isi": "toast"
+        "isi": "toast",
+        "piring": "lonjong"
       }
     },
     {
       "id": "choco-cheese-toast",
       "nama": "Choco Cheese Toast",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Toast",
       "harga": 23000,
       "hargaPasti": true,
@@ -1134,7 +1157,7 @@
     {
       "id": "kaya-cheese-toast",
       "nama": "Kaya Cheese Toast",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Toast",
       "harga": 23000,
       "hargaPasti": true,
@@ -1144,7 +1167,7 @@
     {
       "id": "cheese-toast",
       "nama": "Cheese toast",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Toast",
       "harga": 23000,
       "hargaPasti": true,
@@ -1154,7 +1177,7 @@
     {
       "id": "coco-ube-bowl",
       "nama": "Coco ube bowl",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Dessert",
       "harga": 35000,
       "hargaPasti": true,
@@ -1164,7 +1187,7 @@
     {
       "id": "butter-croissant",
       "nama": "Butter Croissant",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Pastry",
       "harga": 23000,
       "hargaPasti": true,
@@ -1180,7 +1203,7 @@
     {
       "id": "pain-au-choco",
       "nama": "Pain au Choco",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Pastry",
       "harga": 25000,
       "hargaPasti": false,
@@ -1191,7 +1214,7 @@
     {
       "id": "croissant-mozzarella-beef",
       "nama": "Croissant Mozzarella Beef",
-      "kategori": "food",
+      "kategori": "snack",
       "bagian": "Pastry",
       "harga": 32000,
       "hargaPasti": true,

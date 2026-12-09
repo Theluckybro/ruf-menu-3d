@@ -28,10 +28,10 @@ BAGIAN_KE_KATEGORI = {
     "WSTRN": "food",
     "Asians": "food",
     "Rice Bowl": "food",
-    "Snacks": "food",
-    "Toast": "food",
-    "Dessert": "food",
-    "Pastry": "food",
+    "Snacks": "snack",
+    "Toast": "snack",
+    "Dessert": "snack",
+    "Pastry": "snack",
 }
 
 KATEGORI = [
@@ -40,6 +40,7 @@ KATEGORI = [
     {"id": "matcha", "label": "Matcha"},
     {"id": "non-coffee", "label": "Non-coffee"},
     {"id": "food", "label": "Food"},
+    {"id": "snack", "label": "Snack"},
 ]
 
 # Warna dasar cairan/bahan (sRGB). Dipakai berulang supaya konsisten antar menu.
@@ -178,15 +179,26 @@ MODEL_3D = {
         pilihan=None,
         komposisiId="Croissant mentega dari etalase kasir."),
     "Spaghetti Bolognese": dict(
-        model={"jenis": "piring", "isi": "spaghetti"},
+        # Semua makanan berpiring memakai piring lonjong putih 25 x 15 cm (foto 2026-12-02/03,
+        # diukur langsung). Piring bulat (foto 26-27) belum diukur dan belum tahu dipakai menu apa.
+        model={"jenis": "piring", "isi": "spaghetti", "piring": "lonjong"},
         pilihan=None,
         komposisiId="Daging cincang dengan saus tomat, disajikan dengan roti bawang putih."),
     "Nasi Goreng Jawa": dict(
-        model={"jenis": "piring", "isi": "nasi-goreng"},
+        model={"jenis": "piring", "isi": "nasi-goreng", "piring": "lonjong"},
         pilihan=None,
         komposisiId="Nasi, potongan ayam, telur ceplok, saus jawa racikan RUF, dan kerupuk."),
+    "Chicken Parmigiana": dict(
+        model={"jenis": "piring", "isi": "parmigiana", "piring": "lonjong"},
+        pilihan=None,
+        komposisiId="Dada ayam goreng bertepung roti, saus tomat, keju mozzarella, kentang goreng, dan slaw."),
+    "Mix Platter 1": dict(
+        # Foto 2026-12-02/01-02: piring oval stainless beralas kertas bermotif "R·U·F · ARE U FINE ?"
+        model={"jenis": "piring", "isi": "mix-platter", "piring": "stainless"},
+        pilihan=None,
+        komposisiId="Pop chicken, kentang goreng, dan wonton goreng."),
     "Singaporean Toast": dict(
-        model={"jenis": "piring", "isi": "toast"},
+        model={"jenis": "piring", "isi": "toast", "piring": "lonjong"},
         pilihan=None,
         komposisiId="Roti gandum, mentega, dan selai kaya."),
 }
@@ -197,7 +209,8 @@ URUTAN_3D = {
     "coffee": ["Americano", "Cappuccino", "Sea salt latte", "Orange Americano", "Magic latte"],
     "matcha": ["Matcha latte", "Ichigo Matcha", "Dirty Matcha", "Matcha sea salt"],
     "non-coffee": ["Choco sea salt", "Purple Mood", "Like Apple", "Osmanthus cloud", "Choco Orange"],
-    "food": ["Butter Croissant", "Spaghetti Bolognese", "Nasi Goreng Jawa", "Singaporean Toast"],
+    "food": ["Chicken Parmigiana", "Spaghetti Bolognese", "Nasi Goreng Jawa"],
+    "snack": ["Mix Platter 1", "Butter Croissant", "Singaporean Toast"],
 }
 
 EXTRA = {"oat": {"label": "Oat milk", "harga": 10000}}

@@ -28,8 +28,8 @@ export function buatTatakan() {
   return g;
 }
 
-// Tatakan bulat kayu terang (foto 2026-12-02/04, Purple Mood): Ø9 cm, tebal 0,8 cm.
-export const TATAKAN_BULAT = { r: 0.045, tebal: 0.008 };
+// Tatakan bulat kayu terang (foto 2026-12-02/04, Purple Mood): Ø10 cm (diukur langsung), tebal 0,8 cm.
+export const TATAKAN_BULAT = { r: 0.05, tebal: 0.008 };
 
 let geoBulat = null;
 
