@@ -1,5 +1,5 @@
 {
-  "sumber": "MENU.md (menu cetak RUF, difoto 24 Nov 2026). Harga sebelum pajak.",
+  "sumber": "MENU.md (menu cetak RUF, difoto 24 Nov 2026; bagian tak terbaca dilengkapi dari menu Drive Mei 2024). Harga sebelum pajak.",
   "kategori": [
     {
       "id": "signature",
@@ -690,17 +690,23 @@
       "model": {
         "jenis": "gelas",
         "es": true,
+        "gelas": "rocks",
+        "tatakan": "bulat",
+        "busa": {
+          "tebal": 0.008
+        },
+        "garnish": "jeruk-kering",
         "lapisan": [
           {
-            "nama": "leci-mint",
-            "warna": "#e9d9e8",
-            "t": 0.3,
+            "nama": "teh telang-jeruk",
+            "warna": "#3f1a3b",
+            "t": 0.6,
             "bening": true
           },
           {
-            "nama": "teh telang",
-            "warna": "#6a5fb8",
-            "t": 0.36,
+            "nama": "leci-mint",
+            "warna": "#5e2c58",
+            "t": 0.26,
             "bening": true
           }
         ]
@@ -968,7 +974,7 @@
       "harga": 38000,
       "hargaPasti": true,
       "rekomendasi": false,
-      "komposisi": ""
+      "komposisi": "Rice, crispy chicken, sambal matah, sunny side up"
     },
     {
       "id": "usa-beef-sambal-matah",
@@ -976,19 +982,39 @@
       "kategori": "food",
       "bagian": "Rice Bowl",
       "harga": 45000,
+      "hargaPasti": true,
+      "rekomendasi": false,
+      "komposisi": "Rice, USA beef slice, sambal matah, sunny side up"
+    },
+    {
+      "id": "honey-butter-chicken",
+      "nama": "Honey Butter Chicken",
+      "kategori": "food",
+      "bagian": "Rice Bowl",
+      "harga": 40000,
       "hargaPasti": false,
       "rekomendasi": false,
-      "komposisi": ""
+      "komposisi": "Rice, crispy chicken with special honey butter sauce, sunny side up"
+    },
+    {
+      "id": "usa-beef-blackpepper",
+      "nama": "USA Beef Blackpepper",
+      "kategori": "food",
+      "bagian": "Rice Bowl",
+      "harga": 45000,
+      "hargaPasti": false,
+      "rekomendasi": false,
+      "komposisi": "Rice, USA beef slice with blackpepper sauce, sunny side up"
     },
     {
       "id": "chicken-blackpepper",
       "nama": "Chicken Blackpepper",
       "kategori": "food",
       "bagian": "Rice Bowl",
-      "harga": null,
+      "harga": 38000,
       "hargaPasti": false,
       "rekomendasi": false,
-      "komposisi": ""
+      "komposisi": "Rice, crispy chicken with blackpepper sauce, sunny side up"
     },
     {
       "id": "mix-platter-1",
@@ -1133,7 +1159,7 @@
       "harga": 35000,
       "hargaPasti": true,
       "rekomendasi": false,
-      "komposisi": ""
+      "komposisi": "Taiwanese-inspired dessert with creamy coconut milk, caramelized banana, sweet potato balls, and chewy pearls"
     },
     {
       "id": "butter-croissant",

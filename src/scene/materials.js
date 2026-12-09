@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buatTeksturTatakan, buatTeksturBlob } from "./textures.js";
+import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering } from "./textures.js";
 
 // Material dibagi (shared) antar model supaya tidak ada program/uniform ganda.
 // Daftar material yang dipakai (syarat "material berbeda"):
@@ -9,6 +9,7 @@ import { buatTeksturTatakan, buatTeksturBlob } from "./textures.js";
 //  keramik   -> MeshPhysicalMaterial clearcoat (cangkir toska, piring putih)
 //  kayu      -> MeshStandardMaterial + map foto (meja) / CanvasTexture (tatakan)
 //  es batu   -> MeshPhysicalMaterial opak berkilau (clearcoat), terlihat lewat refraksi kaca
+//  busa      -> MeshStandardMaterial roughness tinggi (busa Purple Mood)
 
 let cache = null;
 
@@ -64,6 +65,12 @@ export function materialBersama() {
   const kayuWalnut = new THREE.MeshStandardMaterial({ color: 0x4a2c1d, roughness: 0.62 });
   const tatakanAtas = new THREE.MeshStandardMaterial({ map: buatTeksturTatakan(), roughness: 0.6 });
   const kayuNampan = new THREE.MeshStandardMaterial({ color: 0xb48a5c, roughness: 0.6 });
+  // Tatakan bulat kayu terang (foto 2026-12-02/04, Purple Mood)
+  const kayuTerang = new THREE.MeshStandardMaterial({ color: 0xe4d6bb, roughness: 0.55 });
+  // Busa minuman: putih keunguan, kasar (tidak memantul seperti cairan)
+  const busa = new THREE.MeshStandardMaterial({ color: 0xeee8f0, roughness: 0.85 });
+  const jerukKering = new THREE.MeshStandardMaterial({ map: buatTeksturJerukKering(), roughness: 0.7 });
+  const kulitJerukKering = new THREE.MeshStandardMaterial({ color: 0x3b3324, roughness: 0.7 });
 
   const blob = new THREE.MeshBasicMaterial({
     map: buatTeksturBlob(),
@@ -75,7 +82,10 @@ export function materialBersama() {
   // Proxy klik: tidak dirender (visible=false pada mesh), material tetap perlu ada.
   const proxy = new THREE.MeshBasicMaterial({ visible: false });
 
-  cache = { kaca, kacaBeku, es, cairan, keramikToska, keramikPutih, sedotan, kayuWalnut, tatakanAtas, kayuNampan, blob, proxy };
+  cache = {
+    kaca, kacaBeku, es, cairan, keramikToska, keramikPutih, sedotan, kayuWalnut, tatakanAtas, kayuNampan,
+    kayuTerang, busa, jerukKering, kulitJerukKering, blob, proxy,
+  };
   return cache;
 }
 

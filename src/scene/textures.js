@@ -179,3 +179,58 @@ function gelapkan(hex, f) {
   const c = new THREE.Color(hex);
   return `#${c.multiplyScalar(f).getHexString()}`;
 }
+
+/** Irisan jeruk nipis kering (foto 2026-12-02/05): kulit gelap, 10 juring cokelat keabuan, serat krem. */
+export function buatTeksturJerukKering() {
+  const [c, ctx] = kanvas(256, 256);
+  const pusat = 128;
+  const rnd = mulberry32(11);
+  // kulit luar + lapisan putih (albedo)
+  ctx.fillStyle = "#3b3324";
+  ctx.beginPath();
+  ctx.arc(pusat, pusat, 127, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#cdbf98";
+  ctx.beginPath();
+  ctx.arc(pusat, pusat, 116, 0, Math.PI * 2);
+  ctx.fill();
+  // juring: cokelat keabuan dengan bintik daging buah kering
+  const N = 10;
+  for (let i = 0; i < N; i++) {
+    const a0 = (i / N) * Math.PI * 2 + 0.05;
+    const a1 = ((i + 1) / N) * Math.PI * 2 - 0.05;
+    const g = ctx.createRadialGradient(pusat, pusat, 8, pusat, pusat, 110);
+    g.addColorStop(0, "#8a7b5c");
+    g.addColorStop(0.5, "#5e5442");
+    g.addColorStop(1, "#4a4334");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(pusat + Math.cos((a0 + a1) / 2) * 10, pusat + Math.sin((a0 + a1) / 2) * 10);
+    ctx.arc(pusat, pusat, 108, a0, a1);
+    ctx.closePath();
+    ctx.fill();
+  }
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 14 + rnd() * 92;
+    ctx.fillStyle = rnd() > 0.5 ? "rgba(30,26,18,0.35)" : "rgba(190,175,135,0.3)";
+    ctx.beginPath();
+    ctx.ellipse(pusat + Math.cos(a) * r, pusat + Math.sin(a) * r, 1 + rnd() * 3, 1 + rnd() * 1.5, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // serat (membran antar juring) dan inti
+  ctx.strokeStyle = "#e2d6b2";
+  ctx.lineWidth = 3;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(pusat + Math.cos(a) * 8, pusat + Math.sin(a) * 8);
+    ctx.lineTo(pusat + Math.cos(a) * 112, pusat + Math.sin(a) * 112);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#e6dcbc";
+  ctx.beginPath();
+  ctx.arc(pusat, pusat, 9, 0, Math.PI * 2);
+  ctx.fill();
+  return teksturKanvas(c);
+}

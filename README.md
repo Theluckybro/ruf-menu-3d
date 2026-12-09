@@ -72,7 +72,7 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 ```
 src/
   main.js               alur aplikasi: pembuka -> scene -> kategori -> fokus/kartu
-  data/menu.json        hasil konversi MENU.md (68 menu, 22 punya model 3D)
+  data/menu.json        hasil konversi MENU.md (70 menu, 22 punya model 3D)
   anim/tween.js         tween kecil + easing (tanpa library)
   scene/                renderer & loop, ruang & cahaya, tekstur, material, tata letak meja, kamera
   models/               model prosedural sementara, satu modul per jenis (ganti dengan .glb nanti)

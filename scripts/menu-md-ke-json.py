@@ -57,6 +57,7 @@ W = {
     "coklat": "#5a3020",
     "coklat-susu": "#8a5a3c",
     "telang": "#6a5fb8",
+    "telang-jeruk": "#3f1a3b",
     "leci": "#e9d9e8",
     "apel": "#c9dc7a",
     "teh-hitam": "#a4562a",
@@ -152,9 +153,12 @@ MODEL_3D = {
         pilihan={"suhu": ["ice"], "oat": False},
         komposisiId="Coklat premium dengan jus jeruk."),
     "Purple Mood": dict(
-        model={"jenis": "gelas", "es": True,
-               "lapisan": [{"nama": "leci-mint", "warna": W["leci"], "t": 0.3, "bening": True},
-                           {"nama": "teh telang", "warna": W["telang"], "t": 0.36, "bening": True}]},
+        # Foto 2026-12-02/04-05: gelas rocks bergaris di tatakan bulat kayu terang, cairan ungu tua
+        # kemerahan (telang + asam jeruk nipis), busa putih penuh di atas, irisan jeruk nipis kering.
+        model={"jenis": "gelas", "es": True, "gelas": "rocks", "tatakan": "bulat",
+               "busa": {"tebal": 0.008}, "garnish": "jeruk-kering",
+               "lapisan": [{"nama": "teh telang-jeruk", "warna": W["telang-jeruk"], "t": 0.6, "bening": True},
+                           {"nama": "leci-mint", "warna": "#5e2c58", "t": 0.26, "bening": True}]},
         pilihan={"suhu": ["ice"], "oat": False},
         komposisiId="Leci, mint, rasa jeruk nipis, dan teh bunga telang."),
     "Like Apple": dict(
@@ -206,9 +210,13 @@ def slug(s):
 def parse_harga(teks):
     """'38' -> (38000, True); '35?' -> (35000, False); '35/55' -> (35000, True, 55000)."""
     t = teks.strip()
+    # Catatan sumber dalam kurung, mis. "40 (PDF 2024)": angkanya bukan harga,
+    # dan harga dari sumber lama dianggap belum pasti.
+    catatan = re.search(r"\(.*?\)", t)
+    t = re.sub(r"\(.*?\)", "", t).strip()
     if not t or t == "?":
         return None, False, None
-    pasti = "?" not in t
+    pasti = "?" not in t and not catatan
     angka = [int(x) * 1000 for x in re.findall(r"\d+", t)]
     if not angka:
         return None, False, None
@@ -275,7 +283,7 @@ def main():
 
     id_by_nama = {i["nama"]: i["id"] for i in items}
     data = {
-        "sumber": "MENU.md (menu cetak RUF, difoto 24 Nov 2026). Harga sebelum pajak.",
+        "sumber": "MENU.md (menu cetak RUF, difoto 24 Nov 2026; bagian tak terbaca dilengkapi dari menu Drive Mei 2024). Harga sebelum pajak.",
         "kategori": [
             {**k, "tampil3d": [id_by_nama[n] for n in URUTAN_3D[k["id"]]]} for k in KATEGORI
         ],
