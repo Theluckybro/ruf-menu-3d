@@ -27,3 +27,22 @@ export function buatTatakan() {
   g.add(badan, atas);
   return g;
 }
+
+// Tatakan bulat kayu terang (foto 2026-12-02/04, Purple Mood): Ø9 cm, tebal 0,8 cm.
+export const TATAKAN_BULAT = { r: 0.045, tebal: 0.008 };
+
+let geoBulat = null;
+
+export function buatTatakanBulat() {
+  const m = materialBersama();
+  geoBulat ??= new THREE.CylinderGeometry(TATAKAN_BULAT.r, TATAKAN_BULAT.r * 0.97, TATAKAN_BULAT.tebal, 48).translate(
+    0,
+    TATAKAN_BULAT.tebal / 2,
+    0,
+  );
+  const badan = new THREE.Mesh(geoBulat, m.kayuTerang);
+  badan.name = "tatakan";
+  badan.receiveShadow = true;
+  badan.castShadow = true;
+  return badan;
+}

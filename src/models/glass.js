@@ -1,32 +1,42 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { materialBersama } from "../scene/materials.js";
-import { buatTatakan, TATAKAN } from "./coaster.js";
-import { lerp, smooth } from "./util.js";
+import { buatTatakan, buatTatakanBulat, TATAKAN, TATAKAN_BULAT } from "./coaster.js";
+import { lerp, smooth, noise3 } from "./util.js";
 import { mulberry32 as mulberry } from "../scene/textures.js";
 
 // Gelas kaca tinggi (foto 22-24): tinggi 15 cm, mulut Ø7 cm, dasar Ø5,8 cm, dasar tebal.
 // Isi gelas = SATU LatheGeometry dengan warna per-verteks: tiap lapisan (susu, espresso,
 // krim, dll.) punya warna sendiri dan batasnya dibaurkan halus (seperti espresso yang meresap).
+//
+// Gelas rocks (foto 2026-12-02/04-05, Purple Mood): pendek dan lebar, tinggi 9,2 cm, mulut Ø8 cm,
+// dinding luar bergaris vertikal (flute) yang ujung atasnya melengkung seperti busur.
 
 const UKURAN = {
   normal: { tinggi: 0.15, rBawah: 0.029, rAtas: 0.035, dinding: 0.0024, dasar: 0.009 },
   pendek: { tinggi: 0.1, rBawah: 0.033, rAtas: 0.037, dinding: 0.0024, dasar: 0.008 },
+  rocks: { tinggi: 0.092, rBawah: 0.037, rAtas: 0.04, dinding: 0.0028, dasar: 0.011, flute: 22 },
 };
 const SEGMEN = 40;
 
 const cacheGeoGelas = new Map();
 function geoGelas(u) {
-  const kunci = `${u.tinggi}`;
+  const kunci = `${u.tinggi}|${u.flute ?? 0}`;
   if (cacheGeoGelas.has(kunci)) return cacheGeoGelas.get(kunci);
   const { tinggi: H, rBawah: rb, rAtas: rt, dinding: w, dasar: b } = u;
+  // Dinding luar dipecah jadi banyak titik bila bergaris, supaya alur bisa memudar di ujung atasnya
+  const nDinding = u.flute ? 24 : 1;
+  const dindingLuar = [];
+  for (let k = 0; k <= nDinding; k++) {
+    const y = lerp(0.004, H - 0.001, k / nDinding);
+    dindingLuar.push([lerp(rb, rt, (y - 0.004) / (H - 0.005)), y]);
+  }
   // Profil (x = jari-jari, y = tinggi), dari pusat dasar luar -> dinding luar -> bibir -> dinding dalam -> dasar dalam
   const titik = [
     [0, 0],
     [rb - 0.003, 0],
     [rb - 0.0005, 0.0012],
-    [rb, 0.004],
-    [rt, H - 0.001],
+    ...dindingLuar,
     [rt - w * 0.25, H],
     [rt - w * 0.75, H],
     [rt - w, H - 0.001],
@@ -34,9 +44,32 @@ function geoGelas(u) {
     [rb - w - 0.003, b],
     [0, b],
   ].map(([x, y]) => new THREE.Vector2(x, y));
-  const geo = new THREE.LatheGeometry(titik, SEGMEN);
+  const geo = new THREE.LatheGeometry(titik, u.flute ? u.flute * 6 : SEGMEN);
+  if (u.flute) ukirFlute(geo, u, titik.length, 3, 3 + nDinding);
   cacheGeoGelas.set(kunci, geo);
   return geo;
+}
+
+/**
+ * Alur vertikal pada dinding luar: verteks profil ke-[j0..j1] digeser ke dalam sebesar
+ * kedalaman(sudut) x pudar(tinggi). Tengah alur berakhir paling tinggi -> ujung atas berbentuk busur.
+ */
+function ukirFlute(geo, u, nProfil, j0, j1) {
+  const pos = geo.attributes.position;
+  const DALAM = 0.0011;
+  const yAlur = u.tinggi * 0.66; // alur berhenti di 2/3 tinggi, sisanya pita polos (foto 04)
+  for (let i = 0; i < pos.count; i++) {
+    const j = i % nProfil;
+    if (j < j0 || j > j1) continue;
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const sudut = Math.atan2(x, z);
+    const g = 0.5 * (1 - Math.cos(sudut * u.flute)); // 0 = punggung, 1 = tengah alur
+    const ujung = yAlur + 0.007 * Math.sqrt(g);
+    const k = g * (1 - smooth(ujung - 0.005, ujung, y)) * smooth(0.002, 0.008, y);
+    const s = 1 - (DALAM * k) / Math.hypot(x, z);
+    pos.setXYZ(i, x * s, y, z * s);
+  }
+  geo.computeVertexNormals();
 }
 
 /** Jari-jari dalam gelas pada ketinggian y (meruncing ke bawah). */
@@ -101,22 +134,58 @@ function geoCairan(u, lapisan, isi) {
 
 let geoEs = null;
 let geoSedotan = null;
+let geoJeruk = null;
+
+/** Lapisan busa di atas cairan: tutup Lathe yang sedikit cembung, permukaan atas bergelembung (noise). */
+function buatBusa(u, yBawah, tebal) {
+  const yAtas = yBawah + tebal;
+  const titik = [new THREE.Vector2(0, yBawah - 0.0005)];
+  titik.push(new THREE.Vector2(rDalam(u, yBawah), yBawah - 0.0005));
+  titik.push(new THREE.Vector2(rDalam(u, yAtas - 0.0015), yAtas - 0.0015));
+  for (let k = 0; k <= 6; k++) {
+    const r = rDalam(u, yAtas) * (1 - k / 6);
+    titik.push(new THREE.Vector2(Math.max(r, 0.0001), yAtas + 0.0025 * Math.sin((k / 6) * Math.PI * 0.5)));
+  }
+  const geo = new THREE.LatheGeometry(titik, 48);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y < yAtas - 0.001) continue;
+    const n = noise3(x * 260, 0, z * 260) * 0.7 + noise3(x * 700, 5, z * 700) * 0.3;
+    pos.setY(i, y + (n - 0.5) * 0.0024);
+  }
+  geo.computeVertexNormals();
+  return { geo, yAtas: yAtas + 0.0025 };
+}
+
+/** Irisan jeruk nipis kering: silinder tipis, sisi = kulit, atas/bawah = tekstur irisan. */
+function buatJerukKering() {
+  const m = materialBersama();
+  geoJeruk ??= new THREE.CylinderGeometry(0.0165, 0.0165, 0.0022, 40);
+  const j = new THREE.Mesh(geoJeruk, [m.kulitJerukKering, m.jerukKering, m.jerukKering]);
+  j.name = "jeruk-kering";
+  j.castShadow = true;
+  return j;
+}
 
 /**
- * spec: model dari menu.json ({ jenis:'gelas', lapisan, es, gelasBeku, pendek })
+ * spec: model dari menu.json ({ jenis:'gelas', lapisan, es, gelasBeku, pendek,
+ *       gelas:'rocks', tatakan:'bulat', busa:{ tebal }, garnish:'jeruk-kering' })
  * opsi: { suhu: 'ice'|'hot', oat }
  */
 export function buatGelas(spec, opsi = {}) {
   const m = materialBersama();
-  const u = spec.pendek ? UKURAN.pendek : UKURAN.normal;
+  const rocks = spec.gelas === "rocks";
+  const u = rocks ? UKURAN.rocks : spec.pendek ? UKURAN.pendek : UKURAN.normal;
   const g = new THREE.Group();
   g.name = "gelas";
 
-  const tatakan = buatTatakan();
-  g.add(tatakan);
+  const bulat = spec.tatakan === "bulat";
+  g.add(bulat ? buatTatakanBulat() : buatTatakan());
+  const tebalTatakan = bulat ? TATAKAN_BULAT.tebal : TATAKAN.tebal;
 
   const atas = new THREE.Group(); // semua yang berdiri di atas tatakan
-  atas.position.y = TATAKAN.tebal;
+  atas.position.y = tebalTatakan;
   g.add(atas);
 
   const lapisan = warnaLapisan(spec.lapisan, opsi);
@@ -126,6 +195,23 @@ export function buatGelas(spec, opsi = {}) {
   cairan.name = "cairan";
   cairan.castShadow = true;
   atas.add(cairan);
+
+  // Busa dan garnish (Purple Mood): busa menutup cairan, irisan jeruk kering mengapung miring
+  let yPermukaan = yAtas;
+  if (spec.busa) {
+    const busa = buatBusa(u, yAtas, spec.busa.tebal);
+    const mesh = new THREE.Mesh(busa.geo, m.busa);
+    mesh.name = "busa";
+    mesh.castShadow = true;
+    atas.add(mesh);
+    yPermukaan = busa.yAtas;
+  }
+  if (spec.garnish === "jeruk-kering") {
+    const j = buatJerukKering();
+    j.position.set(-0.006, yPermukaan + 0.0012, -0.009);
+    j.rotation.set(0.12, 0.4, -0.08);
+    atas.add(j);
+  }
 
   const kaca = new THREE.Mesh(geoGelas(u), spec.gelasBeku ? m.kacaBeku : m.kaca);
   kaca.name = "kaca";
@@ -145,7 +231,8 @@ export function buatGelas(spec, opsi = {}) {
     for (let i = 0; i < N; i++) {
       const sudut = (i / N) * Math.PI * 2 + acak() * 0.5;
       const lapisKe = i < 3 ? 0 : 1;
-      const y = yAtas + 0.003 - lapisKe * 0.012 - acak() * 0.003; // sebagian menyembul di atas cairan
+      // sebagian menyembul di atas cairan; bila ada busa, es tenggelam di bawahnya dan hanya membentuk tonjolan
+      const y = yAtas + (spec.busa ? -0.0025 : 0.003) - lapisKe * 0.012 - acak() * 0.003;
       const r = rDalam(u, y) - 0.014;
       e.set(acak() * 1.2, acak() * 3, acak() * 1.2);
       q.setFromEuler(e);
@@ -156,7 +243,7 @@ export function buatGelas(spec, opsi = {}) {
   }
 
   // Sedotan hitam miring (foto 22)
-  if (!spec.pendek && opsi.suhu !== "hot") {
+  if (!spec.pendek && !rocks && opsi.suhu !== "hot") {
     geoSedotan ??= new THREE.CylinderGeometry(0.0035, 0.0035, 0.21, 10, 1, true);
     const s = new THREE.Mesh(geoSedotan, m.sedotan);
     s.name = "sedotan";
@@ -166,7 +253,7 @@ export function buatGelas(spec, opsi = {}) {
     atas.add(s);
   }
 
-  g.userData.tinggi = TATAKAN.tebal + u.tinggi;
-  g.userData.jejak = 0.068;
+  g.userData.tinggi = tebalTatakan + u.tinggi;
+  g.userData.jejak = bulat ? TATAKAN_BULAT.r + 0.006 : 0.068;
   return g;
 }
