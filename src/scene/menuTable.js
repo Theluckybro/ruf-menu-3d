@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { tween, ease } from "../anim/tween.js";
 import { buatModelMenu, buangModel } from "../models/index.js";
 import { MEJA_Y } from "./setup.js";
+import { majukanUap } from "../models/uap.js";
 
 // Mengatur menu yang ada di atas meja: tata letak, transisi kategori (transformasi geser +
 // skala + rotasi), putaran menu yang sedang difokus, dan penggantian model saat kustomisasi.
@@ -54,6 +55,23 @@ export function buatMejaMenu(setup) {
     if (kecepatan === 0) return false;
     difokus.userData.putar.rotation.y += dt * kecepatan;
     return true;
+  });
+
+  // Uap minuman panas bergerak terus selama ada cangkir panas yang terlihat. Bila hanya uap
+  // yang bergerak (tidak ada tween/putaran), frame digambar ~30 kali per detik dan peta
+  // bayangan tidak diperbarui (uap tidak membuat bayangan): hemat baterai HP.
+  let jedaUap = 0;
+  setup.tiapFrame((dt) => {
+    if (gerakDikurangi()) return false;
+    const ada = menus.some((m) => m.userData.uap && !m.userData.keluar && m.visible);
+    if (!ada) return false;
+    majukanUap(dt);
+    jedaUap += dt;
+    if (jedaUap >= 1 / 30) {
+      jedaUap = 0;
+      setup.mintaRender();
+    }
+    return false;
   });
 
   /**

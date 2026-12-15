@@ -110,10 +110,13 @@ export function buatKameraRig(setup) {
       } else terbang(target, pos, 0.8);
     },
     /** Fokus ke satu menu: kamera mendekat dan sedikit lebih rendah agar lapisan minuman terlihat. */
-    fokus(menu) {
+    fokus(menu, { tambahTinggi = 0 } = {}) {
       modus = "fokus";
-      const { tinggi, jejak, item } = menu.userData;
-      const target = menu.getWorldPosition(new THREE.Vector3());
+      const { jejak, item } = menu.userData;
+      const tinggi = menu.userData.tinggi + tambahTinggi; // tampilan bongkar: model lebih tinggi
+      // posisi akhir di meja (bukan posisi saat ini): menu yang diketuk saat masih meluncur masuk
+      // setelah ganti kategori tetap terbidik dengan benar
+      const target = menu.userData.posAsal?.clone() ?? menu.getWorldPosition(new THREE.Vector3());
       target.y += tinggi * 0.5;
       const minuman = item.model.jenis !== "piring";
       const d = Math.max(minuman ? 0.34 : 0.42, jarakMuat(Math.max(tinggi * 0.75, jejak * 1.05)));

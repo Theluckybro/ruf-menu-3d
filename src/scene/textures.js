@@ -269,3 +269,96 @@ export function buatTeksturKertasRuf() {
   }
   return teksturKanvas(c);
 }
+
+/**
+ * Embun pada gelas minuman dingin: dua tekstur data 512x512 yang bisa diulang (seamless),
+ * dipakai bersama oleh semua gelas es. 1 tile = 10 x 10 cm permukaan gelas (0,2 mm/piksel).
+ *  - normal map: dibangun dari medan tinggi (height field) butir-butir air berbentuk kubah
+ *    (tinggi = sqrt(1 - d²) x jari-jari), lalu diturunkan dengan selisih terpusat. Butir besar
+ *    meninggalkan jejak aliran ke bawah.
+ *  - roughness map (kanal G): kabut embun halus = kasar (refraksi kaca jadi buram),
+ *    butir air dan jejak aliran = licin dan bening, dengan cincin kering tipis di sekeliling butir.
+ */
+let cacheEmbun = null;
+export function buatTeksturEmbun() {
+  if (cacheEmbun) return cacheEmbun;
+  const N = 512;
+  const tinggi = new Float32Array(N * N);
+  const bening = new Float32Array(N * N); // 0 = kabut, 1 = bening
+  const rnd = mulberry32(2026);
+  const idx = (x, y) => (((y % N) + N) % N) * N + (((x % N) + N) % N);
+
+  function butir(cx, cy, r, rx = r) {
+    const ry = r;
+    const jangkau = Math.ceil(Math.max(rx, ry) * 1.7);
+    for (let dy = -jangkau; dy <= jangkau; dy++) {
+      for (let dx = -jangkau; dx <= jangkau; dx++) {
+        const d = Math.hypot(dx / rx, dy / ry);
+        const i = idx(Math.round(cx + dx), Math.round(cy + dy));
+        if (d < 1) tinggi[i] = Math.max(tinggi[i], Math.sqrt(1 - d * d) * ry);
+        if (d < 1.6) bening[i] = Math.max(bening[i], d < 1 ? 1 : 0.75 * (1 - (d - 1) / 0.6));
+      }
+    }
+  }
+
+  // butir kecil rapat, sedang, dan besar (yang besar agak lonjong karena tertarik ke bawah)
+  for (let k = 0; k < 2600; k++) butir(rnd() * N, rnd() * N, 0.9 + rnd() * 1.6);
+  for (let k = 0; k < 380; k++) butir(rnd() * N, rnd() * N, 2.8 + rnd() * 3.2);
+  const besar = [];
+  for (let k = 0; k < 46; k++) {
+    const r = 6 + rnd() * 6;
+    const b = { x: rnd() * N, y: rnd() * N, r };
+    besar.push(b);
+    butir(b.x, b.y, r, r * 0.88);
+  }
+  // jejak aliran: butir besar yang meluncur turun (v kecil = bawah gelas) meninggalkan alur
+  // bening yang berkelok sedikit, makin tipis ke bawah, dengan butir kecil sisa di sepanjang alur
+  for (const b of besar.slice(0, 14)) {
+    const panjang = 50 + rnd() * 110;
+    let x = b.x;
+    for (let t = 0; t < panjang; t++) {
+      x += (rnd() - 0.5) * 0.6;
+      const lebar = b.r * 0.45 * (1 - (t / panjang) * 0.5);
+      for (let dx = -Math.ceil(lebar * 1.6); dx <= Math.ceil(lebar * 1.6); dx++) {
+        const d = Math.abs(dx) / lebar;
+        const i = idx(Math.round(x + dx), Math.round(b.y - b.r * 0.6 - t));
+        if (d < 1) tinggi[i] = Math.max(tinggi[i], Math.sqrt(1 - d * d) * lebar * 0.55);
+        if (d < 1.6) bening[i] = Math.max(bening[i], d < 1 ? 1 : 0.8 * (1 - (d - 1) / 0.6));
+      }
+      if (rnd() < 0.05) butir(x + (rnd() - 0.5) * 3, b.y - t, 1 + rnd() * 1.5);
+    }
+  }
+
+  const dataNormal = new Uint8Array(N * N * 4);
+  const dataKasar = new Uint8Array(N * N * 4);
+  const KUAT = 0.55;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      const nx = -(tinggi[idx(x + 1, y)] - tinggi[idx(x - 1, y)]) * KUAT;
+      const ny = -(tinggi[idx(x, y + 1)] - tinggi[idx(x, y - 1)]) * KUAT;
+      const l = Math.hypot(nx, ny, 1);
+      dataNormal[i * 4] = ((nx / l) * 0.5 + 0.5) * 255;
+      dataNormal[i * 4 + 1] = ((ny / l) * 0.5 + 0.5) * 255;
+      dataNormal[i * 4 + 2] = ((1 / l) * 0.5 + 0.5) * 255;
+      dataNormal[i * 4 + 3] = 255;
+      // kabut: roughness 0,3 dengan variasi halus; bening: 0,04
+      const kabut = 0.27 + 0.06 * rnd();
+      const r = kabut + (0.04 - kabut) * bening[i];
+      dataKasar[i * 4] = dataKasar[i * 4 + 1] = dataKasar[i * 4 + 2] = r * 255;
+      dataKasar[i * 4 + 3] = 255;
+    }
+  }
+  const jadikan = (data) => {
+    const t = new THREE.DataTexture(data, N, N);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.anisotropy = maxAniso;
+    t.needsUpdate = true;
+    return t;
+  };
+  cacheEmbun = { normal: jadikan(dataNormal), kasar: jadikan(dataKasar) };
+  return cacheEmbun;
+}

@@ -159,5 +159,5 @@ export function buatRuang(setup, teksturMeja) {
   pmrem.dispose();
 
   renderer.shadowMap.needsUpdate = true;
-  return { ruang, meja, cahaya: { hemi, utama, bohlam } };
+  return { ruang, meja, lampu, cahaya: { hemi, utama, bohlam } };
 }

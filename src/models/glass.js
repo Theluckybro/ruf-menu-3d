@@ -4,6 +4,7 @@ import { materialBersama } from "../scene/materials.js";
 import { buatTatakan, buatTatakanBulat, TATAKAN, TATAKAN_BULAT } from "./coaster.js";
 import { lerp, smooth, noise3 } from "./util.js";
 import { mulberry32 as mulberry } from "../scene/textures.js";
+import { buatUap } from "./uap.js";
 
 // Gelas kaca tinggi (foto 22-24): tinggi 15 cm, mulut Ø7 cm, dasar Ø5,8 cm, dasar tebal.
 // Isi gelas = SATU LatheGeometry dengan warna per-verteks: tiap lapisan (susu, espresso,
@@ -46,8 +47,24 @@ function geoGelas(u) {
   ].map(([x, y]) => new THREE.Vector2(x, y));
   const geo = new THREE.LatheGeometry(titik, u.flute ? u.flute * 6 : SEGMEN);
   if (u.flute) ukirFlute(geo, u, titik.length, 3, 3 + nDinding);
+  uvMeter(geo, (rb + rt) / 2);
   cacheGeoGelas.set(kunci, geo);
   return geo;
+}
+
+/**
+ * UV bawaan LatheGeometry mengikuti urutan titik profil (v = indeks/jumlah), sehingga dinding
+ * gelas yang hanya 1 segmen mendapat sebagian kecil tekstur. Untuk embun, UV diganti menjadi
+ * ukuran nyata: 1 satuan UV = 10 cm, v = tinggi, u = keliling (dibulatkan supaya sambungan mulus).
+ */
+function uvMeter(geo, rRata) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const ulangU = Math.max(1, Math.round((2 * Math.PI * rRata) / 0.1));
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) * ulangU, pos.getY(i) / 0.1);
+  }
+  uv.needsUpdate = true;
 }
 
 /**
@@ -87,17 +104,14 @@ export function warnaLapisan(lapisan, { oat = false } = {}) {
   });
 }
 
-function geoCairan(u, lapisan, isi) {
+/**
+ * Data cairan: dasar (y0), permukaan (yAtas), batas antar lapisan, dan fungsi warna per tinggi.
+ * Dipakai untuk membuat cairan utuh, irisan per lapisan (tampilan bongkar), dan animasi penuangan.
+ */
+function infoCairan(u, lapisan, isi) {
   const y0 = u.dasar + 0.0004;
   const ruang = u.tinggi - u.dasar - 0.012; // sisakan ruang di bibir
   const yAtas = y0 + ruang * isi;
-  const titik = [new THREE.Vector2(0, y0)];
-  const LANGKAH = 0.0025;
-  for (let y = y0; y <= yAtas + 1e-6; y += LANGKAH) titik.push(new THREE.Vector2(rDalam(u, y), y));
-  titik.push(new THREE.Vector2(rDalam(u, yAtas), yAtas));
-  titik.push(new THREE.Vector2(0, yAtas));
-  const geo = new THREE.LatheGeometry(titik, SEGMEN);
-
   // batas-batas lapisan (dalam satuan y)
   const batas = [];
   let acc = y0;
@@ -105,6 +119,7 @@ function geoCairan(u, lapisan, isi) {
     acc += ruang * l.t;
     batas.push(acc);
   }
+  batas[batas.length - 1] = yAtas;
   const warnaDi = (y) => {
     let i = batas.findIndex((b) => y <= b);
     if (i < 0) i = lapisan.length - 1;
@@ -121,15 +136,34 @@ function geoCairan(u, lapisan, isi) {
     }
     return c;
   };
+  return { u, lapisan, y0, yAtas, batas, warnaDi, rDi: (y) => rDalam(u, y) };
+}
+
+/**
+ * Cairan dari tinggi ya sampai yb: LatheGeometry tertutup (tutup bawah & atas) dengan warna
+ * per-verteks. Tanpa argumen = cairan utuh; dengan ya/yb = satu irisan lapisan.
+ */
+export function geoIrisan(info, ya = info.y0, yb = info.yAtas, { warnaTetap = false } = {}) {
+  const titik = [new THREE.Vector2(0, ya)];
+  const LANGKAH = 0.0025;
+  const n = Math.max(1, Math.ceil((yb - ya) / LANGKAH));
+  for (let k = 0; k <= n; k++) {
+    const y = ya + ((yb - ya) * k) / n;
+    titik.push(new THREE.Vector2(info.rDi(y), y));
+  }
+  titik.push(new THREE.Vector2(0, yb));
+  const geo = new THREE.LatheGeometry(titik, SEGMEN);
 
   const pos = geo.attributes.position;
   const warna = new Float32Array(pos.count * 3);
+  // irisan: warna lapisan di tengah irisan, supaya tutup atas/bawahnya tidak ikut warna tetangga
+  const tengah = warnaTetap ? info.warnaDi((ya + yb) / 2) : null;
   for (let i = 0; i < pos.count; i++) {
-    const c = warnaDi(pos.getY(i));
+    const c = tengah ?? info.warnaDi(pos.getY(i));
     warna.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute("color", new THREE.BufferAttribute(warna, 3));
-  return { geo, yAtas };
+  return geo;
 }
 
 let geoEs = null;
@@ -190,8 +224,9 @@ export function buatGelas(spec, opsi = {}) {
 
   const lapisan = warnaLapisan(spec.lapisan, opsi);
   const isi = Math.min(0.97, spec.lapisan.reduce((s, l) => s + l.t, 0));
-  const { geo, yAtas } = geoCairan(u, lapisan, isi);
-  const cairan = new THREE.Mesh(geo, m.cairan);
+  const info = infoCairan(u, lapisan, isi);
+  const { yAtas } = info;
+  const cairan = new THREE.Mesh(geoIrisan(info), m.cairan);
   cairan.name = "cairan";
   cairan.castShadow = true;
   atas.add(cairan);
@@ -213,12 +248,16 @@ export function buatGelas(spec, opsi = {}) {
     atas.add(j);
   }
 
-  const kaca = new THREE.Mesh(geoGelas(u), spec.gelasBeku ? m.kacaBeku : m.kaca);
+  // Minuman dingin membuat gelas berembun (butir air + kabut tipis)
+  const dingin = opsi.suhu === "ice" || (spec.es && opsi.suhu !== "hot");
+  const matKaca = spec.gelasBeku ? (dingin ? m.kacaBekuEmbun : m.kacaBeku) : dingin ? m.kacaEmbun : m.kaca;
+  const kaca = new THREE.Mesh(geoGelas(u), matKaca);
   kaca.name = "kaca";
   kaca.renderOrder = 2;
   atas.add(kaca);
 
   // Es batu: satu InstancedMesh (1 draw call untuk semua kubus)
+  const esAsal = []; // matriks akhir tiap kubus (titik tujuan animasi penyajian & bongkar)
   if (spec.es && opsi.suhu !== "hot") {
     geoEs ??= new RoundedBoxGeometry(0.021, 0.021, 0.021, 2, 0.004);
     const N = 5;
@@ -238,6 +277,7 @@ export function buatGelas(spec, opsi = {}) {
       q.setFromEuler(e);
       mat.compose(new THREE.Vector3(Math.cos(sudut) * r, y, Math.sin(sudut) * r), q, new THREE.Vector3(1, 0.9 + acak() * 0.2, 1));
       es.setMatrixAt(i, mat);
+      esAsal.push(mat.clone());
     }
     atas.add(es);
   }
@@ -253,6 +293,29 @@ export function buatGelas(spec, opsi = {}) {
     atas.add(s);
   }
 
+  // Minuman panas di gelas (manual brew panas): uap di atas permukaan
+  if (opsi.suhu === "hot") {
+    const uap = buatUap(rDalam(u, yAtas));
+    uap.position.y = yPermukaan;
+    atas.add(uap);
+    g.userData.uap = uap;
+  }
+
+  // Bagian-bagian yang dipakai tampilan bongkar lapisan dan animasi penyajian
+  g.userData.bagian = {
+    jenis: "gelas",
+    atas,
+    info,
+    cairan,
+    kaca,
+    es: atas.getObjectByName("es") ?? null,
+    esAsal,
+    sedotan: atas.getObjectByName("sedotan") ?? null,
+    busa: atas.getObjectByName("busa") ?? null,
+    garnish: atas.getObjectByName("jeruk-kering") ?? null,
+    uap: g.userData.uap ?? null,
+    yPermukaan,
+  };
   g.userData.tinggi = tebalTatakan + u.tinggi;
   g.userData.jejak = bulat ? TATAKAN_BULAT.r + 0.006 : 0.068;
   return g;

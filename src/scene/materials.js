@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering, buatTeksturKertasRuf } from "./textures.js";
+import { buatTeksturTatakan, buatTeksturBlob, buatTeksturJerukKering, buatTeksturKertasRuf, buatTeksturEmbun } from "./textures.js";
 
 // Material dibagi (shared) antar model supaya tidak ada program/uniform ganda.
 // Daftar material yang dipakai (syarat "material berbeda"):
 //  kaca      -> MeshPhysicalMaterial transmission (refraksi isi gelas)
 //  kaca beku -> MeshPhysicalMaterial transmission + roughness tinggi (Dirty Latte, gelas didinginkan)
+//  kaca embun-> kaca/kaca beku + normal map butir air + roughness map kabut (minuman es)
 //  cairan    -> MeshStandardMaterial + vertexColors (gradasi antar lapisan)
 //  keramik   -> MeshPhysicalMaterial clearcoat (cangkir toska, piring putih)
 //  kayu      -> MeshStandardMaterial + map foto (meja) / CanvasTexture (tatakan)
@@ -30,6 +31,19 @@ export function materialBersama() {
   kacaBeku.roughness = 0.32;
   kacaBeku.color.set(0xf2f6f8);
   kacaBeku.thickness = 0.006;
+
+  // Gelas minuman dingin berembun: normal map membelokkan pantulan & refraksi di setiap butir air,
+  // roughness map membuat kabut embun buram sementara butir dan jejak alirannya bening.
+  const embun = buatTeksturEmbun();
+  const kacaEmbun = kaca.clone();
+  kacaEmbun.roughness = 1; // dikalikan nilai roughnessMap
+  kacaEmbun.roughnessMap = embun.kasar;
+  kacaEmbun.normalMap = embun.normal;
+  kacaEmbun.normalScale.set(0.75, 0.75);
+  const kacaBekuEmbun = kacaEmbun.clone();
+  kacaBekuEmbun.color.copy(kacaBeku.color);
+  kacaBekuEmbun.thickness = kacaBeku.thickness;
+  kacaBekuEmbun.roughness = 1.15; // gelas didinginkan: kabut lebih tebal
 
   // Es dibuat OPAK: objek opak ikut dirender ke buffer transmission sehingga terlihat (terbiaskan)
   // dari balik kaca. Es transparan justru gagal uji kedalaman terhadap dinding kaca.
@@ -87,7 +101,7 @@ export function materialBersama() {
   const proxy = new THREE.MeshBasicMaterial({ visible: false });
 
   cache = {
-    kaca, kacaBeku, es, cairan, keramikToska, keramikPutih, sedotan, kayuWalnut, tatakanAtas, kayuNampan,
+    kaca, kacaBeku, kacaEmbun, kacaBekuEmbun, es, cairan, keramikToska, keramikPutih, sedotan, kayuWalnut, tatakanAtas, kayuNampan,
     kayuTerang, busa, jerukKering, kulitJerukKering, stainless, kertasRuf, blob, proxy,
   };
   return cache;

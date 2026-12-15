@@ -48,6 +48,19 @@ export function tampilkanPetunjuk() {
   document.getElementById("scene").addEventListener("pointerdown", sembunyi, { once: true });
 }
 
+/* ---------- Tombol suasana siang/malam ---------- */
+export function pasangTombolSuasana(suasana) {
+  const b = $("tombol-suasana");
+  const tulis = (mode) => {
+    const malam = mode === "malam";
+    b.setAttribute("aria-pressed", String(malam));
+    b.title = malam ? "Ganti ke suasana siang" : "Ganti ke suasana malam";
+  };
+  tulis(suasana.mode);
+  suasana.saatGanti(tulis);
+  b.addEventListener("click", () => suasana.ganti());
+}
+
 /* ---------- Tab kategori ---------- */
 export function buatTab(kategori, saatPilih) {
   const wadah = $("tab");
@@ -115,14 +128,21 @@ export function tinggiBawah() {
 /* ---------- Kartu info ---------- */
 const LABEL_SUHU = { ice: "Es", hot: "Panas" };
 
-export function buatKartu({ extra, saatTutup, saatUbah }) {
+export function buatKartu({ extra, saatTutup, saatUbah, saatBongkar, saatSajikan }) {
   const el = $("kartu");
   const tutup = $("kartu-tutup");
+  const tombolBongkar = $("aksi-bongkar");
+  const tombolSajikan = $("aksi-sajikan");
   let itemAktif = null;
   let opsi = null;
   let pemicu = null;
 
   tutup.addEventListener("click", () => saatTutup());
+  tombolBongkar.addEventListener("click", () => {
+    const ya = tombolBongkar.getAttribute("aria-pressed") !== "true";
+    saatBongkar?.(ya);
+  });
+  tombolSajikan.addEventListener("click", () => saatSajikan?.());
   el.addEventListener("keydown", (e) => {
     if (e.key === "Escape") saatTutup();
   });
@@ -202,6 +222,17 @@ export function buatKartu({ extra, saatTutup, saatUbah }) {
       requestAnimationFrame(() => el.classList.add("terbuka"));
       // fokus ke tombol tutup hanya bila dibuka lewat keyboard/daftar, supaya HP tidak memunculkan cincin fokus
       if (pemicu) tutup.focus({ preventScroll: true });
+    },
+    /**
+     * Tombol aksi: bongkar = null (sembunyikan) | false | true (sedang terbongkar);
+     * sajikan = tampilkan tombol "Sajikan ulang"; lapisan = teks pembaca layar.
+     */
+    aturAksi({ bongkar = null, sajikan = false, lapisan = "" } = {}) {
+      tombolBongkar.hidden = bongkar === null;
+      tombolBongkar.setAttribute("aria-pressed", String(!!bongkar));
+      tombolBongkar.querySelector("span").textContent = bongkar ? "Tutup lapisan" : "Lihat lapisan";
+      tombolSajikan.hidden = !sajikan;
+      $("kartu-lapisan").textContent = lapisan ? `Lapisan dari bawah ke atas: ${lapisan}.` : "";
     },
     tutup() {
       el.classList.remove("terbuka");

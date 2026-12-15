@@ -131,6 +131,7 @@ export function buatPiring(spec) {
       isi.position.x = -0.012;
     }
     g.add(isi);
+    g.userData.isi = isi; // komponen makanan dijatuhkan satu per satu saat animasi penyajian
   }
   aturBayangan(g, true, true);
   g.userData.tinggi = yIsi + (isi?.userData.tinggi ?? 0.03);

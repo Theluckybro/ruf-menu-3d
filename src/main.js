@@ -11,12 +11,16 @@ import { buatRuang } from "./scene/environment.js";
 import { muatTeksturMeja, aturAnisotropy } from "./scene/textures.js";
 import { buatMejaMenu } from "./scene/menuTable.js";
 import { buatKameraRig } from "./scene/cameraRig.js";
+import { buatSuasana, suasanaAwal } from "./scene/suasana.js";
+import { buatBongkar, bisaDibongkar, tinggiTambahan } from "./scene/bongkar.js";
+import { buatSajian, bisaDisajikan } from "./scene/sajian.js";
 import { pasangPicking } from "./interaction/picking.js";
 import { pilihanAwal } from "./models/index.js";
 import { muatModelGlb } from "./models/glb.js";
+import { aturKekuatanUap } from "./models/uap.js";
 import {
   pasangLogo, tutupPembuka, pembukaGagal, tampilkanPetunjuk,
-  buatTab, isiDaftar, tampilkanBawah, tinggiBawah, buatKartu, buatDaftarSemua,
+  buatTab, isiDaftar, tampilkanBawah, tinggiBawah, buatKartu, buatDaftarSemua, pasangTombolSuasana,
 } from "./ui/ui.js";
 
 const MIN_PEMBUKA_MS = 1300; // biar animasi logo sempat terbaca, tapi tetap < 3 detik total
@@ -36,10 +40,18 @@ async function utama() {
     document.fonts.load("800 64px 'Big Shoulders Display'"),
     document.fonts.load("500 20px Jost"),
   ]);
-  buatRuang(setup, teksturMeja);
+  const ruang = buatRuang(setup, teksturMeja);
+  const suasana = buatSuasana(setup, ruang);
+  suasana.atur(suasanaAwal(), { langsung: true });
+  pasangTombolSuasana(suasana);
+  aturKekuatanUap(suasana.mode);
+  suasana.saatGanti(aturKekuatanUap);
 
   const meja = buatMejaMenu(setup);
   const rig = buatKameraRig(setup);
+  const bongkar = buatBongkar(setup);
+  const sajian = buatSajian(setup);
+  const sudahDisajikan = new Set(); // animasi penyajian otomatis hanya saat menu pertama kali dibuka
   const byId = new Map(data.menu.map((m) => [m.id, m]));
 
   let kategoriAktif = -1;
@@ -54,13 +66,60 @@ async function utama() {
     saatUbah: (opsi) => {
       if (!menuFokus) return;
       const suhuSebelum = menuFokus.userData.opsi?.suhu;
+      const tadiTerbongkar = bongkar.menu === menuFokus;
+      if (tadiTerbongkar) bongkar.tutup({ langsung: true });
+      sajian.selesai();
       menuFokus = meja.gantiModel(menuFokus, opsi);
       menuFokus.userData.opsi = opsi;
       meja.fokus(menuFokus);
-      // gelas (tinggi) <-> cangkir (pendek): kamera menyesuaikan setelah model baru tumbuh
-      if (opsi.suhu !== suhuSebelum) rig.fokus(menuFokus);
+      // oat milk saat terbongkar: bongkar lagi model baru supaya warna & nama lapisan ikut berubah
+      if (tadiTerbongkar && bisaDibongkar(menuFokus)) {
+        bongkar.buka(menuFokus);
+        rig.fokus(menuFokus, { tambahTinggi: tinggiTambahan(menuFokus) });
+      } else if (opsi.suhu !== suhuSebelum || tadiTerbongkar) {
+        // gelas (tinggi) <-> cangkir (pendek): kamera menyesuaikan setelah model baru tumbuh
+        rig.fokus(menuFokus);
+      }
+      // Es <-> Panas: minuman baru disajikan ulang (es dijatuhkan / kopi dituang ke cangkir)
+      if (!tadiTerbongkar && opsi.suhu !== suhuSebelum) sajian.mulai(menuFokus, { tunda: 0.5 });
+      aksiKartu();
+    },
+    saatBongkar: (ya) => aturBongkar(ya),
+    saatSajikan: () => {
+      if (!menuFokus) return;
+      if (bongkar.menu === menuFokus) {
+        bongkar.tutup({ langsung: true });
+        rig.fokus(menuFokus);
+      }
+      sajian.mulai(menuFokus);
+      aksiKartu();
     },
   });
+
+  /** Tombol aksi kartu mengikuti menu yang difokus (gelas berlapis bisa dibongkar). */
+  function aksiKartu() {
+    if (!menuFokus) return kartu.aturAksi();
+    const terbongkar = bongkar.menu === menuFokus;
+    kartu.aturAksi({
+      bongkar: bisaDibongkar(menuFokus) ? terbongkar : null,
+      sajikan: bisaDisajikan(menuFokus),
+      lapisan: terbongkar ? bongkar.ringkasan : "",
+    });
+    setup.aturOffsetBawah(kartu.tinggi());
+  }
+
+  function aturBongkar(ya) {
+    if (!menuFokus) return;
+    sajian.selesai(); // bongkar selalu dari minuman yang sudah jadi
+    if (ya) {
+      bongkar.buka(menuFokus);
+      rig.fokus(menuFokus, { tambahTinggi: tinggiTambahan(menuFokus) });
+    } else {
+      bongkar.tutup();
+      rig.fokus(menuFokus);
+    }
+    aksiKartu();
+  }
 
   // Daftar semua menu (70 item): menu ber-model membuka kategorinya lalu kamera fokus;
   // menu tanpa model membuka kartu info saja di atas daftar.
@@ -87,6 +146,7 @@ async function utama() {
     const k = data.kategori.findIndex((kat) => kat.tampil3d.includes(item.id));
     if (k < 0) {
       kartu.buka(item, pilihanAwal(item), el, { tanpa3d: true });
+      kartu.aturAksi();
       return;
     }
     tutupSemua({ kembalikanFokus: false });
@@ -121,12 +181,18 @@ async function utama() {
 
   function bukaMenu(menu, elPemicu) {
     if (!menu || menu.userData.keluar) return;
+    if (bongkar.menu && bongkar.menu !== menu) bongkar.tutup();
+    if (sajian.menu && sajian.menu !== menu) sajian.selesai();
     menuFokus = menu;
     meja.fokus(menu);
     const item = menu.userData.item;
     kartu.buka(item, menu.userData.opsi ?? pilihanAwal(item), elPemicu);
     tampilkanBawah(false);
-    setup.aturOffsetBawah(kartu.tinggi());
+    aksiKartu(); // juga mengatur offset kamera sesuai tinggi kartu
+    if (!sudahDisajikan.has(item.id) && bisaDisajikan(menu)) {
+      sudahDisajikan.add(item.id);
+      sajian.mulai(menu, { tunda: 0.35 }); // mulai saat kamera sedang mendekat
+    }
     rig.fokus(menu);
   }
 
@@ -134,6 +200,8 @@ async function utama() {
     if (!kartu.terbuka) return;
     kartu.tutup();
     if (!menuFokus) return; // kartu menu tanpa 3D (dari daftar semua menu): scene tidak berubah
+    bongkar.tutup({ langsung: tanpaKamera }); // ganti kategori: model langsung keluar, tidak perlu dirakit lagi
+    sajian.selesai();
     meja.lepasFokus();
     menuFokus = null;
     tampilkanBawah(true);
@@ -195,7 +263,7 @@ async function utama() {
   }, Math.max(0, sisa));
 
   // Akses dari console untuk pengujian & laporan performa (draw call, memori)
-  window.__ruf = { setup, meja, rig, THREE };
+  window.__ruf = { setup, meja, rig, suasana, bongkar, sajian, THREE };
 }
 
 utama().catch((err) => {

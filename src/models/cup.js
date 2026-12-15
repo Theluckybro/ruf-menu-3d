@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { materialBersama } from "../scene/materials.js";
 import { buatTeksturLatteArt } from "../scene/textures.js";
 import { aturBayangan } from "./util.js";
+import { buatUap } from "./uap.js";
 
 // Cangkir keramik toska di atas lepek (foto 12: deretan cangkir biru muda di mesin espresso).
 // Bentuk tulip: kaki kecil, melebar ke atas. Permukaan minuman = lingkaran bertekstur latte art.
@@ -105,6 +106,28 @@ export function buatCangkir(spec) {
   badan.add(permukaan);
 
   aturBayangan(g, true, true);
+
+  // uap ditambahkan sesudah aturBayangan: bidang uap tidak boleh membuat bayangan
+  const uap = buatUap(r);
+  uap.position.y = yPermukaan;
+  badan.add(uap);
+  g.userData.uap = uap;
+  // untuk animasi penyajian: permukaan naik dari dasar cangkir, warna polos dulu, latte art belakangan
+  const kunciPolos = `${spec.permukaan}|polos`;
+  if (!cacheMat.has(kunciPolos)) cacheMat.set(kunciPolos, new THREE.MeshStandardMaterial({ map: teksturLatte(spec.permukaan, "polos"), roughness: 0.35 }));
+  g.userData.sajian = {
+    jenis: "cangkir",
+    permukaan,
+    yPermukaan,
+    yDasar: 0.012,
+    rDi: rDalamDi,
+    uap,
+    matPolos: cacheMat.get(kunciPolos),
+    adaPola: !!spec.latteArt,
+    warna: spec.permukaan,
+    yBibir: U.tinggi,
+  };
+
   g.userData.tinggi = 0.0055 + U.tinggi * skala;
   g.userData.jejak = 0.068;
   return g;

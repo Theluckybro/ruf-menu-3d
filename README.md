@@ -3,6 +3,9 @@
 Menu berbasis web yang dibuka dari QR di meja. Pengunjung melihat minuman dan makanan RUF di atas
 meja kayu 3D, memutar dan memperbesar dengan jari, mengetuk menu untuk melihat harga dan komposisi,
 dan (untuk minuman tertentu) memilih Es/Panas atau oat milk, lalu tampilan dan harganya ikut berubah.
+Menu yang pertama kali diketuk "disajikan" di depan pengunjung (es dijatuhkan, lapisan dituang,
+latte art muncul, makanan ditata ke piring), minuman berlapis bisa dibongkar per lapisan, gelas es
+berembun, minuman panas beruap, dan suasana ruangan bisa diganti siang/malam.
 
 Stack: Three.js r186 + Vite, JavaScript biasa (tanpa framework). Arah visual ada di [`DESIGN.md`](DESIGN.md).
 
@@ -45,6 +48,8 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Menu lain mengecil dan minggir saat satu menu difokus | `menuTable.js` `minggir()` |
 | | Ganti Es/Panas: model lama mengecil-berputar, model baru tumbuh | `menuTable.js` `gantiModel()` |
 | | Hierarki objek: menu → grup "putar" → gelas → tatakan/cairan/es/sedotan | [`src/models/index.js`](src/models/index.js) `buatModelMenu()` |
+| | Bongkar lapisan (exploded view): cairan dipotong jadi irisan per lapisan, tiap bagian ditranslasikan menjauh (irisan naik bertingkat, es keluar radial lewat matriks instance, sedotan terangkat) | [`src/scene/bongkar.js`](src/scene/bongkar.js) `terapkan()` |
+| | Animasi penyajian: es jatuh (gravitasi + pantulan) lalu mengapung mengikuti permukaan; komponen makanan jatuh berurutan ke piring | [`src/scene/sajian.js`](src/scene/sajian.js) `rencanaGelas()`, `rencanaPiring()` |
 | | Model Blender (.glb) memakai duplikat bertaut: satu mesh ayam/wonton digambar beberapa kali dengan matriks transformasi berbeda | [`blender/buat-model.py`](blender/buat-model.py) `salin_tertaut()` |
 | | Es batu: satu `InstancedMesh` dengan matriks per kubus (`Matrix4.compose`) | [`src/models/glass.js`](src/models/glass.js) `buatGelas()` |
 | **Kontrol kamera** | OrbitControls: geser satu jari = putar, cubit = zoom; tanpa pan; damping | [`src/scene/setup.js`](src/scene/setup.js) `buatSetup()` |
@@ -52,14 +57,18 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Animasi kamera fokus: meluncur di lintasan bola (Spherical), lalu kembali | `cameraRig.js` `fokus()`, `kembali()`, `terbang()` |
 | | Kamera otomatis memuat semua menu sesuai FOV dan rasio layar | `cameraRig.js` `jarakUmum()`, `jarakMuat()` |
 | | View offset: objek tetap di tengah area yang tidak tertutup kartu | `setup.js` `terapkanOffset()` (`camera.setViewOffset`) |
+| | Kamera naik menyesuaikan tinggi model saat dibongkar; menu yang diketuk sambil masih meluncur tetap terbidik (memakai posisi akhirnya) | `cameraRig.js` `fokus(menu, { tambahTinggi })` |
 | **Pencahayaan** | HemisphereLight (cahaya ruang), DirectionalLight hangat + bayangan, PointLight lampu dinding, IBL dari RoomEnvironment | [`src/scene/environment.js`](src/scene/environment.js) bagian "Cahaya" |
 | | Bayangan lembut PCF (radius 4, 1024², frustum sempit di meja) + bayangan kontak (blob) murah | `environment.js`, `models/index.js` (blob) |
+| | Suasana siang/malam (tombol ☾/☀ di header, awal mengikuti jam HP): siang = matahari serong dari jendela; malam = lampu gantung kuning di atas meja (DirectionalLight dipindah ke atas meja, bayangan bergeser), cahaya ruang kebiruan, lampu dinding lebih terang. Warna & intensitas semua cahaya, posisi cahaya utama (lintasan busur), latar, kabut, IBL, dan eksposur di-lerp ±1,4 detik | [`src/scene/suasana.js`](src/scene/suasana.js) `terapkan()` |
 | **Shading / material** | Kaca: `MeshPhysicalMaterial` transmission (refraksi isi gelas); kaca beku Dirty Latte (roughness tinggi) | [`src/scene/materials.js`](src/scene/materials.js) `kaca`, `kacaBeku` |
 | | Cairan berlapis: satu `LatheGeometry` dengan warna per-verteks, batas lapisan dibaurkan | `glass.js` `geoCairan()` |
 | | Keramik toska & putih: `MeshPhysicalMaterial` clearcoat | `materials.js` `keramikToska`, `keramikPutih` |
 | | Kayu meja (map foto), kayu walnut tatakan, makanan (vertex color + noise) | `environment.js`, [`src/models/food.js`](src/models/food.js) |
 | | Logam stainless (metalness 1) yang memantulkan environment map: piring Mix Platter 1 | `materials.js` `stainless`, [`src/models/plate.js`](src/models/plate.js) |
 | | Tone mapping Neutral (warna merek tetap setia) | `setup.js` |
+| | Uap minuman panas: `ShaderMaterial` buatan sendiri. Vertex shader = billboard silindris (selalu menghadap kamera tapi tetap tegak) + goyangan sinus; fragment shader = fbm noise 4 oktaf dengan domain warping, digulir ke atas terhadap waktu, alfa dipudarkan di tepi | [`src/models/uap.js`](src/models/uap.js) |
+| | Kaca berembun pada minuman dingin: `MeshPhysicalMaterial` transmission + normal map butir air + roughness map kabut (butir & jejak aliran bening, kabut buram) | `materials.js` `kacaEmbun`, `kacaBekuEmbun` |
 | **Pemetaan tekstur** | Meja: foto 21 (dipotong, 1024×768) dengan UV `ExtrudeGeometry` dipetakan lewat `repeat`/`offset` | [`src/scene/textures.js`](src/scene/textures.js) `muatTeksturMeja()`, `environment.js` |
 | | Logo R·U·F digrafir di tatakan gelas (CanvasTexture) | `textures.js` `buatTeksturTatakan()`, [`src/ui/logo.js`](src/ui/logo.js) |
 | | Kartu meja "MENU" berlogo (CanvasTexture) | `textures.js` `buatTeksturKartuMeja()` |
@@ -67,11 +76,15 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Kertas alas "R·U·F · ARE U FINE ?" (CanvasTexture) pada bidang yang verteksnya mengikuti lekuk piring | `textures.js` `buatTeksturKertasRuf()`, `plate.js` `geoKertasAlas()` |
 | | Lantai keramik 60×60 (tekstur ubin di-repeat) dan dinding putih berlis biru | `textures.js` `buatTeksturLantai()`, `buatTeksturDinding()` |
 | | Latte art (hati/rosetta) di permukaan cangkir | `textures.js` `buatTeksturLatteArt()` |
+| | Embun: dua `DataTexture` 512² yang bisa diulang. Normal map diturunkan (selisih terpusat) dari height field butir air berbentuk kubah + jejak aliran; roughness map dari peta "bening". UV gelas diganti ke satuan meter (1 tile = 10 cm) supaya butir berukuran nyata 0,2–2,8 mm | `textures.js` `buatTeksturEmbun()`, [`src/models/glass.js`](src/models/glass.js) `uvMeter()` |
 | **Interaktivitas** | Ketuk menu (raycasting ke proxy silinder; ketuk dibedakan dari geser) | [`src/interaction/picking.js`](src/interaction/picking.js) |
 | | Kartu info: nama, ★ rekomendasi, komposisi, harga Rp | [`src/ui/ui.js`](src/ui/ui.js) `buatKartu()` |
 | | Tab kategori (bisa panah kiri/kanan) + daftar menu yang bisa diketuk | `ui.js` `buatTab()`, `isiDaftar()` |
 | | Daftar semua menu (70 item, dikelompokkan seperti menu cetak, bisa dicari nama/bahan). Menu ber-model 3D (tanda "3D") membuka kategorinya dan kamera terbang ke menu itu; menu lain membuka kartu harga & komposisi | `ui.js` `buatDaftarSemua()`, `main.js` `pilihDariDaftar()` |
 | | Kustomisasi: Es/Panas (gelas ↔ cangkir, es muncul/hilang) dan oat milk (warna susu + harga +Rp10.000) | `ui.js` `isiPilihan()`, `models/index.js` `modelInti()`, `glass.js` `warnaLapisan()` |
+| | Penyajian otomatis saat menu pertama kali diketuk dan saat Es ↔ Panas diganti; tombol "Sajikan ulang". Permukaan cairan naik per lapisan dengan memipihkan verteks LatheGeometry di atas level tiap frame (warna verteks ikut), aliran tuang berwarna lapisan, busa naik, garnish jatuh, sedotan masuk; cangkir: kopi naik lalu latte art memudar masuk | [`src/scene/sajian.js`](src/scene/sajian.js), `main.js` `bukaMenu()` |
+| | Tombol "Lihat lapisan" (gelas berlapis): label nama lapisan berupa HTML yang menempel pada titik 3D (Vector3.project tiap frame), pindah sisi bila tidak muat dan tidak saling tumpuk; ikut berubah saat oat milk dipilih | `bongkar.js` `posisikanLabel()`, `ui.js` `aturAksi()` |
+| | Tombol suasana siang/malam (tersimpan di `localStorage`) | `ui.js` `pasangTombolSuasana()` |
 
 ## Struktur
 
@@ -80,8 +93,10 @@ src/
   main.js               alur aplikasi: pembuka -> scene -> kategori -> fokus/kartu
   data/menu.json        hasil konversi MENU.md (70 menu, 24 punya model 3D)
   anim/tween.js         tween kecil + easing (tanpa library)
-  scene/                renderer & loop, ruang & cahaya, tekstur, material, tata letak meja, kamera
+  scene/                renderer & loop, ruang & cahaya, tekstur, material, tata letak meja, kamera,
+                        suasana.js (siang/malam), bongkar.js (lapisan), sajian.js (animasi penyajian)
   models/               model prosedural per jenis + glb.js (memuat model Blender, cadangan: prosedural)
+                        + uap.js (shader uap)
   interaction/          raycasting ketuk
   ui/                   logo, tab, daftar, kartu info
 public/textures/        meja-pinus.jpg (dari foto 21, 1024×768, 66 KB)
@@ -138,8 +153,16 @@ tekstur meja 66 KB → diperkirakan < 3 detik di 4G.
 Per 9 Des 2026: JS 229 KB gzip (ditambah GLTFLoader) dan model Blender ±510 KB; angka draw call di atas
 belum diukur ulang sejak tab Snack dan model Blender ditambahkan.
 
+Diukur ulang 15 Des 2026 (setelah uap, embun, bongkar, penyajian, suasana; viewport 514×529, pixel ratio 1,5,
+pandangan umum): Signature 83, Coffee 103, Matcha 86, Non-coffee 108, Food 58, Snack 70 draw call;
+49–79 ribu segitiga; 24 tekstur, 28 program shader. JS 237 KB gzip. Uap menambah 3 draw call per minuman panas.
+
 Langkah hemat yang dipakai:
 - render hanya saat ada yang bergerak (kamera, tween, menu berputar); bayangan juga diperbarui hanya saat itu
+- uap: bila hanya uap yang bergerak, frame digambar ~30 kali per detik tanpa memperbarui peta bayangan;
+  satu material uap dipakai bersama sehingga waktu shader cukup diperbarui sekali per frame
+- embun: tekstur dibuat sekali (512², dibagi semua gelas es), animasi penyajian mengubah ±2.500 verteks cairan per frame di CPU
+- `prefers-reduced-motion`: penyajian dilewati, uap diam, pergantian suasana dan bongkar langsung tanpa animasi
 - pixel ratio dibatasi 1,75 dan turun otomatis (×0,7) bila rata-rata frame > 28 ms
 - pass transmisi kaca dirender setengah resolusi (`transmissionResolutionScale`)
 - dudukan akrilik kartu memakai transparansi biasa, bukan transmission (di kategori Food draw call 114 → 75)

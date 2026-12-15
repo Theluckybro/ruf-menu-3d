@@ -48,6 +48,7 @@ export function buatSetup(canvas) {
   controls.addEventListener("change", mintaRender);
 
   const tiapFrame = new Set();
+  const setelahRender = new Set(); // mis. label HTML yang menempel pada titik 3D
   let offsetBawah = 0; // px yang tertutup UI di bawah (bar kategori / kartu)
   const OFFSET_ATAS = 56; // px header logo
 
@@ -87,6 +88,7 @@ export function buatSetup(canvas) {
     if (!perlu) return;
     if (gerak) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
+    for (const fn of setelahRender) fn();
     perlu = false;
   }
 
@@ -124,6 +126,8 @@ export function buatSetup(canvas) {
     /** fn(dt) dipanggil tiap frame; kembalikan true bila ada yang bergerak. */
     tiapFrame: (fn) => tiapFrame.add(fn),
     saatResize: (fn) => resizeCb.add(fn),
+    /** fn() dipanggil setiap kali frame selesai digambar. */
+    setelahRender: (fn) => setelahRender.add(fn),
     aturOffsetBawah(px) {
       offsetBawah = px;
       terapkanOffset();

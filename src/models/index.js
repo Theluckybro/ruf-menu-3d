@@ -84,14 +84,14 @@ export function buatModelMenu(item, opsi = pilihanAwal(item)) {
   proxy.userData.menu = menu;
   menu.add(proxy);
 
-  menu.userData = { item, opsi, tinggi, jejak, proxy, putar };
+  menu.userData = { item, opsi, tinggi, jejak, proxy, putar, inti, uap: inti.userData.uap ?? null };
   return menu;
 }
 
 /** Bebaskan geometri/material yang dibuat khusus untuk satu model (bukan yang di-cache). */
 export function buangModel(menu) {
   menu.traverse((o) => {
-    if (o.isMesh && o.name === "cairan") o.geometry.dispose();
+    if (o.isMesh && o.name.startsWith("cairan")) o.geometry.dispose();
     if (o.isInstancedMesh) o.dispose();
   });
   menu.removeFromParent();
