@@ -75,6 +75,97 @@ function profilLonjong() {
   ].map(([x, y]) => new THREE.Vector2(x, y));
 }
 
+/**
+ * Jari-jari "ternormalisasi" titik (x, z) terhadap bagian dalam piring yang boleh ditempati
+ * makanan: > 1 berarti titik itu sudah naik ke dinding/bibir piring dan bisa menembus keluar.
+ * Batas diambil sedikit melewati dasar datar tiap profil (lihat profilPiring/profilLonjong/profilStainless).
+ */
+function elips(ax, bz) {
+  const f = (x, z) => Math.hypot(x / ax, z / bz);
+  f.ax = ax; // setengah lebar area isi di x dan z (dipakai untuk komponen besar)
+  f.bz = bz;
+  return f;
+}
+const BATAS_ISI = {
+  bulat: elips(0.078, 0.078),
+  lonjong: elips(PIRING_LONJONG.a * (0.092 / 0.12), PIRING_LONJONG.b * (0.092 / 0.12)),
+  stainless: elips(PIRING_STAINLESS.a * (0.09 / 0.115), PIRING_STAINLESS.b * (0.09 / 0.115)),
+};
+
+/**
+ * Geseran satu sumbu supaya rentang [min, max] masuk ke [-L, L]. Bila komponen lebih lebar
+ * dari area, jangan didorong ke satu sisi (sisi lain malah keluar): cukup ketengahkan.
+ */
+function geserSumbu(min, max, L) {
+  const keluarMax = max > L, keluarMin = min < -L;
+  if (keluarMax && keluarMin) return -(min + max) / 2;
+  if (keluarMax) return Math.max(L - max, -L - min);
+  if (keluarMin) return Math.min(-L - min, L - max);
+  return 0;
+}
+
+const _m = new THREE.Matrix4(), _mi = new THREE.Matrix4(), _rel = new THREE.Matrix4();
+const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _box = new THREE.Box3();
+
+/** Titik sudut bounding box geometri setelah matriks `mat`; kembalikan sudut terjauh menurut `batas`. */
+function sudutTerjauh(geo, mat, batas) {
+  geo.boundingBox ?? geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox;
+  let k = 0, x = 0, z = 0;
+  for (let i = 0; i < 8; i++) {
+    _v.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z).applyMatrix4(mat);
+    const r = batas(_v.x, _v.z);
+    if (r > k) { k = r; x = _v.x; z = _v.z; }
+  }
+  return { k, x, z };
+}
+
+/**
+ * Geser komponen makanan yang ujungnya keluar dari dasar piring ke arah tengah, supaya tidak
+ * menembus dinding piring (terlihat dari sudut rendah). InstancedMesh (kentang, slaw, taburan)
+ * digeser per instance; mesh biasa (roti, ayam) digeser utuh. Dijalankan sekali saat model dibuat.
+ */
+function rapikanIsi(g, isi, batas) {
+  g.updateMatrixWorld(true);
+  _mi.copy(g.matrixWorld).invert();
+  isi.traverse((o) => {
+    if (!o.isInstancedMesh) return;
+    _rel.multiplyMatrices(_mi, o.matrixWorld); // mesh -> ruang piring
+    {
+      let ubah = false;
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _m);
+        const t = sudutTerjauh(o.geometry, _m.premultiply(_rel), batas);
+        if (t.k <= 1) continue;
+        // geseran di ruang piring yang membawa sudut terjauh tepat ke batas
+        _d.set(t.x * (1 / t.k - 1), 0, t.z * (1 / t.k - 1));
+        // ubah ke ruang lokal mesh (hanya bagian linear matriks)
+        _d.applyMatrix3(new THREE.Matrix3().setFromMatrix4(_rel).invert());
+        o.getMatrixAt(i, _m);
+        _m.elements[12] += _d.x; _m.elements[14] += _d.z;
+        o.setMatrixAt(i, _m);
+        ubah = true;
+      }
+      if (ubah) { o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere(); }
+    }
+  });
+  // Komponen biasa (roti, ayam + mozzarella dari GLB) digeser utuh per anak langsung `isi`,
+  // supaya bagian-bagiannya tidak terpisah.
+  for (const anak of isi.children) {
+    let adaInstance = false;
+    anak.traverse((o) => { if (o.isInstancedMesh) adaInstance = true; });
+    if (adaInstance) continue;
+    _box.setFromObject(anak); // g belum punya induk, jadi ruang dunia = ruang piring
+    if (_box.isEmpty()) continue;
+    _d.set(geserSumbu(_box.min.x, _box.max.x, batas.ax), 0, geserSumbu(_box.min.z, _box.max.z, batas.bz));
+    if (_d.x === 0 && _d.z === 0) continue;
+    _d.applyMatrix3(new THREE.Matrix3().setFromMatrix4(isi.matrixWorld).invert()); // ke ruang `isi`
+    anak.position.x += _d.x;
+    anak.position.z += _d.z;
+    anak.updateMatrixWorld(true);
+  }
+}
+
 const ISI = {
   croissant: buatCroissant,
   spaghetti: buatSpaghetti,
@@ -131,6 +222,8 @@ export function buatPiring(spec) {
       isi.position.x = -0.012;
     }
     g.add(isi);
+    const jenis = spec.nampan ? null : spec.piring === "lonjong" ? "lonjong" : spec.piring === "stainless" ? "stainless" : "bulat";
+    if (jenis) rapikanIsi(g, isi, BATAS_ISI[jenis]);
     g.userData.isi = isi; // komponen makanan dijatuhkan satu per satu saat animasi penyajian
   }
   aturBayangan(g, true, true);
