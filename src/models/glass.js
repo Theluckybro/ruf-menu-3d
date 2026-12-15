@@ -222,8 +222,11 @@ export function buatGelas(spec, opsi = {}) {
   atas.position.y = tebalTatakan;
   g.add(atas);
 
+  const pakaiEs = !!(spec.es && opsi.suhu !== "hot" && opsi.es !== false);
   const lapisan = warnaLapisan(spec.lapisan, opsi);
-  const isi = Math.min(0.97, spec.lapisan.reduce((s, l) => s + l.t, 0));
+  const isiAwal = Math.min(0.97, spec.lapisan.reduce((s, l) => s + l.t, 0));
+  // Tanpa es batu, permukaan cairan turun sedikit karena tidak ada perpindahan volume es
+  const isi = spec.es && opsi.suhu !== "hot" && !pakaiEs ? isiAwal * 0.92 : isiAwal;
   const info = infoCairan(u, lapisan, isi);
   const { yAtas } = info;
   const cairan = new THREE.Mesh(geoIrisan(info), m.cairan);
@@ -248,9 +251,10 @@ export function buatGelas(spec, opsi = {}) {
     atas.add(j);
   }
 
-  // Minuman dingin membuat gelas berembun (butir air + kabut tipis)
+  // Minuman dingin ber-es membuat gelas berembun; jika No ice, embun hilang
   const dingin = opsi.suhu === "ice" || (spec.es && opsi.suhu !== "hot");
-  const matKaca = spec.gelasBeku ? (dingin ? m.kacaBekuEmbun : m.kacaBeku) : dingin ? m.kacaEmbun : m.kaca;
+  const berembun = dingin && (spec.es ? pakaiEs : true);
+  const matKaca = spec.gelasBeku ? (berembun ? m.kacaBekuEmbun : m.kacaBeku) : berembun ? m.kacaEmbun : m.kaca;
   const kaca = new THREE.Mesh(geoGelas(u), matKaca);
   kaca.name = "kaca";
   kaca.renderOrder = 2;
@@ -258,12 +262,12 @@ export function buatGelas(spec, opsi = {}) {
 
   // Es batu: satu InstancedMesh (1 draw call untuk semua kubus)
   const esAsal = []; // matriks akhir tiap kubus (titik tujuan animasi penyajian & bongkar)
-  if (spec.es && opsi.suhu !== "hot") {
+  if (pakaiEs) {
     geoEs ??= new RoundedBoxGeometry(0.021, 0.021, 0.021, 2, 0.004);
     const N = 5;
     const es = new THREE.InstancedMesh(geoEs, m.es, N);
     es.name = "es";
-    const acak = mulberry(spec.lapisan.length * 31 + Math.round(isi * 100));
+    const acak = mulberry(spec.lapisan.length * 31 + Math.round(isiAwal * 100));
     const mat = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();

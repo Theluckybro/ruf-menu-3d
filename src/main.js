@@ -66,13 +66,14 @@ async function utama() {
     saatUbah: (opsi) => {
       if (!menuFokus) return;
       const suhuSebelum = menuFokus.userData.opsi?.suhu;
+      const esSebelum = menuFokus.userData.opsi?.es ?? true;
       const tadiTerbongkar = bongkar.menu === menuFokus;
       if (tadiTerbongkar) bongkar.tutup({ langsung: true });
       sajian.selesai();
       menuFokus = meja.gantiModel(menuFokus, opsi);
       menuFokus.userData.opsi = opsi;
       meja.fokus(menuFokus);
-      // oat milk saat terbongkar: bongkar lagi model baru supaya warna & nama lapisan ikut berubah
+      // oat milk / no ice saat terbongkar: bongkar lagi model baru supaya warna & label lapisan ikut berubah
       if (tadiTerbongkar && bisaDibongkar(menuFokus)) {
         bongkar.buka(menuFokus);
         rig.fokus(menuFokus, { tambahTinggi: tinggiTambahan(menuFokus) });
@@ -80,8 +81,10 @@ async function utama() {
         // gelas (tinggi) <-> cangkir (pendek): kamera menyesuaikan setelah model baru tumbuh
         rig.fokus(menuFokus);
       }
-      // Es <-> Panas: minuman baru disajikan ulang (es dijatuhkan / kopi dituang ke cangkir)
-      if (!tadiTerbongkar && opsi.suhu !== suhuSebelum) sajian.mulai(menuFokus, { tunda: 0.5 });
+      // Es <-> Panas atau Normal <-> No ice: minuman baru disajikan ulang
+      if (!tadiTerbongkar && (opsi.suhu !== suhuSebelum || (opsi.es ?? true) !== esSebelum)) {
+        sajian.mulai(menuFokus, { tunda: 0.5 });
+      }
       aksiKartu();
     },
     saatBongkar: (ya) => aturBongkar(ya),

@@ -7,9 +7,9 @@ import { materialBersama } from "../scene/materials.js";
 // Pabrik model: menu.json -> Object3D. Satu-satunya tempat yang perlu diubah saat model
 // prosedural diganti file .glb dari Blender (mis. pakai GLTFLoader di sini, kunci = item.id).
 
-/** Pilihan awal menu (Hot/Ice pertama di daftar, tanpa oat). */
+/** Pilihan awal menu (Hot/Ice pertama di daftar, tanpa oat, dengan es normal). */
 export function pilihanAwal(item) {
-  return { suhu: item.pilihan?.suhu?.[0] ?? null, oat: false };
+  return { suhu: item.pilihan?.suhu?.[0] ?? null, oat: false, es: true };
 }
 
 /** Warna rata-rata cairan (untuk minuman es yang dipesan panas). */
