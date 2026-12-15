@@ -1,0 +1,114 @@
+/* Halaman portofolio. Token sama dengan style.css (DESIGN.md); halaman ini bisa digulir. */
+:root {
+  --navy: #1f2d4f;
+  --krem: #efe6d6;
+  --krem-2: #e3d7c2;
+  --biru-lis: #5b7bb5;
+  --toska: #7fc6c9;
+  --dinding: #f4f5f2;
+  --huruf: "Jost", system-ui, sans-serif;
+  --huruf-judul: "Big Shoulders Display", "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--dinding);
+  color: var(--navy);
+  font: 400 15px/1.45 var(--huruf);
+}
+
+:focus-visible { outline: 3px solid var(--biru-lis); outline-offset: 2px; }
+a { color: inherit; }
+.teks-kecil { font-size: 13px; opacity: 0.78; }
+
+/* ---------- Atas: navy seperti panel menu cetak ---------- */
+.hero {
+  background: var(--navy);
+  color: var(--krem);
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px 28px;
+  display: grid;
+  gap: 20px;
+}
+.hero__logo .logo { width: 72px; height: auto; display: block; }
+.hero h1 {
+  margin: 18px 0 6px;
+  font-family: var(--huruf-judul);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.hero__sub { margin: 0; font-size: 15px; opacity: 0.85; }
+.hero__aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+
+.tombol {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--krem);
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: none;
+}
+.tombol:hover { background: var(--krem-2); }
+.tombol--garis { background: none; color: var(--krem); box-shadow: inset 0 0 0 1.5px var(--krem); }
+.tombol--garis:hover { background: rgba(239, 230, 214, 0.12); }
+
+.hero__3d { margin: 0; }
+.hero__3d canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 340px;
+  border-radius: 18px;
+  background: var(--krem);
+}
+.hero__3d figcaption { margin-top: 6px; }
+.hero__3d.tanpa-webgl { display: none; }
+
+@media (min-width: 760px) {
+  .hero { grid-template-columns: 1fr 1fr; align-items: center; padding: 48px max(32px, calc((100vw - 980px) / 2)); }
+  .hero h1 { font-size: 56px; }
+}
+
+/* ---------- Isi ---------- */
+main { max-width: 760px; margin: 0 auto; padding: 8px 20px 32px; }
+section { margin-top: 28px; }
+h2 {
+  margin: 0 0 8px;
+  font-family: var(--huruf-judul);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+p { margin: 0; max-width: 62ch; }
+
+.fitur, .peran, .tautan { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.fitur li, .peran li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--toska); }
+.tautan a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+.galeri {
+  list-style: none;
+  margin: 12px -20px 0;
+  padding: 0 20px 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.galeri li { flex: 0 0 auto; scroll-snap-align: start; }
+.galeri img {
+  display: block;
+  width: 165px;
+  aspect-ratio: 330 / 716;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(31, 45, 79, 0.15);
+}
+
+footer { max-width: 760px; margin: 0 auto; padding: 0 20px calc(28px + env(safe-area-inset-bottom, 0px)); }

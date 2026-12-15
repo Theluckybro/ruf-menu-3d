@@ -123,7 +123,7 @@ async function utama() {
 
   // Daftar semua menu (70 item): menu ber-model membuka kategorinya lalu kamera fokus;
   // menu tanpa model membuka kartu info saja di atas daftar.
-  const semua = buatDaftarSemua({ menu: data.menu, saatPilih: pilihDariDaftar, saatTutup: tutupSemua });
+  const semua = buatDaftarSemua({ menu: data.menu, kategori: data.kategori, saatPilih: pilihDariDaftar, saatTutup: tutupSemua });
   const tombolSemua = document.getElementById("tombol-semua");
   tombolSemua.addEventListener("click", () => bukaSemua(tombolSemua));
 

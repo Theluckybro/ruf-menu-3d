@@ -31,6 +31,12 @@ Membuka kategori tertentu langsung lewat URL (berguna untuk QR terpisah): `…/#
 `#non-coffee`, `#food`, `#snack`, `#signature`.
 `#semua` membuka daftar lengkap semua menu.
 
+**Halaman portofolio** (masalah mitra, solusi, peran anggota, galeri, tautan):
+https://theluckybro.github.io/ruf-menu-3d/portofolio.html, atau `http://localhost:5520/portofolio.html`
+saat `npm run dev`. Dari menu: "Semua menu" → gulir ke bawah → "Tentang proyek ini".
+Halaman ini entri Vite kedua (`vite.config.js` → `build.rollupOptions.input`), jadi bundel halaman menu
+tidak ikut membesar; Three.js dibagi sebagai chunk bersama.
+
 Data menu (`src/data/menu.json`) dibuat dari `MENU.md` (daftar menu yang disalin dari menu cetak RUF).
 Setelah MENU.md diubah:
 
@@ -81,6 +87,8 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Kartu info: nama, ★ rekomendasi, komposisi, harga Rp | [`src/ui/ui.js`](src/ui/ui.js) `buatKartu()` |
 | | Tab kategori (bisa panah kiri/kanan) + daftar menu yang bisa diketuk | `ui.js` `buatTab()`, `isiDaftar()` |
 | | Daftar semua menu (70 item, dikelompokkan seperti menu cetak, bisa dicari nama/bahan). Menu ber-model 3D (tanda "3D") membuka kategorinya dan kamera terbang ke menu itu; menu lain membuka kartu harga & komposisi | `ui.js` `buatDaftarSemua()`, `main.js` `pilihDariDaftar()` |
+| | Filter cepat di "Semua menu": "Semua", "Bisa dilihat 3D", dan chip per kategori (bisa digabung dengan pencarian; hasil kosong diberi pesan) | `ui.js` `buatDaftarSemua()` (`filter`, `saring()`) |
+| | Halaman portofolio dengan pratinjau 3D Ichigo Matcha yang berputar pelan, dirender hanya saat terlihat (`IntersectionObserver` + `setAnimationLoop`); diam bila `prefers-reduced-motion` | [`portofolio.html`](portofolio.html), [`src/portofolio.js`](src/portofolio.js) |
 | | Kustomisasi: Es/Panas (gelas ↔ cangkir, es muncul/hilang) dan oat milk (warna susu + harga +Rp10.000) | `ui.js` `isiPilihan()`, `models/index.js` `modelInti()`, `glass.js` `warnaLapisan()` |
 | | Penyajian otomatis saat menu pertama kali diketuk dan saat Es ↔ Panas diganti; tombol "Sajikan ulang". Permukaan cairan naik per lapisan dengan memipihkan verteks LatheGeometry di atas level tiap frame (warna verteks ikut), aliran tuang berwarna lapisan, busa naik, garnish jatuh, sedotan masuk; cangkir: kopi naik lalu latte art memudar masuk | [`src/scene/sajian.js`](src/scene/sajian.js), `main.js` `bukaMenu()` |
 | | Tombol "Lihat lapisan" (gelas berlapis): label nama lapisan berupa HTML yang menempel pada titik 3D (Vector3.project tiap frame), pindah sisi bila tidak muat dan tidak saling tumpuk; ikut berubah saat oat milk dipilih | `bongkar.js` `posisikanLabel()`, `ui.js` `aturAksi()` |
@@ -90,6 +98,7 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 
 ```
 src/
+  portofolio.js/.css    halaman portofolio (entri kedua) + pratinjau 3D memakai buatModelMenu()
   main.js               alur aplikasi: pembuka -> scene -> kategori -> fokus/kartu
   data/menu.json        hasil konversi MENU.md (70 menu, 24 punya model 3D)
   anim/tween.js         tween kecil + easing (tanpa library)
@@ -199,3 +208,9 @@ Screenshot pengujian ada di [`docs/screenshot/`](docs/screenshot/). Belum diuji 
   Foto menu asli dari 4 sisi masih ditunggu.
 - Uji di HP fisik dan validasi ke mitra.
 - 46 menu belum punya model 3D (tetap bisa dibuka dari "Semua menu" untuk harga dan komposisi).
+
+## Catatan penggunaan AI
+
+| Tanggal | Bagian | AI |
+|---|---|---|
+| 15 Des 2026 | Halaman portofolio (`portofolio.html`, `src/portofolio.js`, `src/portofolio.css`, entri kedua di `vite.config.js`), filter cepat "Semua menu" (`src/ui/ui.js`, `src/style.css`), pembaruan README ini. Teks portofolio masih draf AI dan diganti dengan tulisan anggota sendiri | Claude Opus 5.5 (Claude Code) |

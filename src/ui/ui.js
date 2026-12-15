@@ -277,7 +277,7 @@ const LABEL_BAGIAN = {
 
 const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
+export function buatDaftarSemua({ menu, kategori, saatPilih, saatTutup }) {
   const el = $("semua");
   const isi = $("semua-isi");
   const cari = $("semua-cari");
@@ -319,24 +319,50 @@ export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
       b.addEventListener("click", () => saatPilih(item, b));
       li.append(b);
       ul.append(li);
-      baris.push({ li, sec, teks: normal(`${item.nama} ${item.komposisi} ${item.komposisiId ?? ""}`) });
+      baris.push({ li, item, teks: normal(`${item.nama} ${item.komposisi} ${item.komposisiId ?? ""}`) });
     }
     isi.append(sec);
   }
   isi.append($("kaki")); // footer info cafe selalu di akhir daftar
 
+  // Filter cepat: "Semua" mengosongkan filter; "Bisa dilihat 3D" dan satu kategori bisa digabung.
+  const filter = { hanya3d: false, kategori: null };
+  const chipFilter = [
+    ["Semua", () => !filter.hanya3d && !filter.kategori, () => Object.assign(filter, { hanya3d: false, kategori: null })],
+    ["Bisa dilihat 3D", () => filter.hanya3d, () => (filter.hanya3d = !filter.hanya3d)],
+    ...kategori.map((k) => [k.label, () => filter.kategori === k.id, () => (filter.kategori = filter.kategori === k.id ? null : k.id)]),
+  ].map(([label, aktif, ubah]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      ubah();
+      saring();
+    });
+    $("semua-filter").append(b);
+    return { b, aktif };
+  });
+
   function saring() {
-    const q = normal(cari.value.trim());
+    const teksCari = cari.value.trim();
+    const q = normal(teksCari);
+    const adaFilter = filter.hanya3d || filter.kategori;
     let n = 0;
     for (const r of baris) {
-      const cocok = !q || r.teks.includes(q);
+      const cocok = (!q || r.teks.includes(q)) && (!filter.hanya3d || r.item.model) && (!filter.kategori || r.item.kategori === filter.kategori);
       r.li.hidden = !cocok;
       if (cocok) n++;
     }
     for (const sec of isi.querySelectorAll(".semua__grup")) sec.hidden = ![...sec.querySelectorAll("li")].some((li) => !li.hidden);
-    ket.textContent = q
-      ? n ? `${n} menu cocok dengan "${cari.value.trim()}".` : `Tidak ada menu yang cocok dengan "${cari.value.trim()}".`
-      : `${menu.length} menu, ${menu.filter((m) => m.model).length} di antaranya bisa dilihat 3D. Harga belum termasuk pajak.`;
+    for (const { b, aktif } of chipFilter) b.setAttribute("aria-pressed", String(aktif()));
+    const dengan = q ? ` dengan "${teksCari}"` : "";
+    if (!q && !adaFilter) {
+      ket.textContent = `${menu.length} menu, ${menu.filter((m) => m.model).length} di antaranya bisa dilihat 3D. Harga belum termasuk pajak.`;
+    } else if (n) {
+      ket.textContent = `${n} menu cocok${dengan}.`;
+    } else {
+      ket.textContent = `Tidak ada menu yang cocok${dengan}${adaFilter ? " pada filter ini. Coba pilih \u201cSemua\u201d" : ". Coba kata lain, mis. kopi atau coklat"}.`;
+    }
   }
   cari.addEventListener("input", saring);
   saring();
