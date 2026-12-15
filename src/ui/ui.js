@@ -11,6 +11,9 @@ const $ = (id) => document.getElementById(id);
 export function pasangLogo() {
   document.querySelector("[data-logo]").innerHTML = logoSvg({ kelas: "logo-kecil" });
   document.querySelector("[data-logo-besar]").innerHTML = logoSvg({ kelas: "logo-besar" });
+  document.querySelector("[data-logo-kaki]").innerHTML = logoSvg({ kelas: "logo-kaki" });
+  aturStatusBuka();
+  pasangTombolInfo();
 }
 
 /* ---------- Layar pembuka ---------- */
@@ -320,6 +323,7 @@ export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
     }
     isi.append(sec);
   }
+  isi.append($("kaki")); // footer info cafe selalu di akhir daftar
 
   function saring() {
     const q = normal(cari.value.trim());
@@ -329,7 +333,7 @@ export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
       r.li.hidden = !cocok;
       if (cocok) n++;
     }
-    for (const sec of isi.children) sec.hidden = ![...sec.querySelectorAll("li")].some((li) => !li.hidden);
+    for (const sec of isi.querySelectorAll(".semua__grup")) sec.hidden = ![...sec.querySelectorAll("li")].some((li) => !li.hidden);
     ket.textContent = q
       ? n ? `${n} menu cocok dengan "${cari.value.trim()}".` : `Tidak ada menu yang cocok dengan "${cari.value.trim()}".`
       : `${menu.length} menu, ${menu.filter((m) => m.model).length} di antaranya bisa dilihat 3D. Harga belum termasuk pajak.`;
@@ -366,4 +370,32 @@ export function buatDaftarSemua({ menu, saatPilih, saatTutup }) {
       return terbuka;
     },
   };
+}
+
+/* ---------- Status buka (jam Surabaya, WIB) ---------- */
+const JAM_BUKA = 8, JAM_TUTUP = 21;
+function aturStatusBuka(el = document.querySelector("[data-status-buka]")) {
+  if (!el) return;
+  const jam = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" }).format(new Date()));
+  const buka = jam >= JAM_BUKA && jam < JAM_TUTUP;
+  el.textContent = buka ? "Buka sekarang · sampai 21.00" : "Tutup · buka lagi 08.00";
+  el.classList.toggle("tutup", !buka);
+}
+
+/* ---------- Tombol info (header): kartu info cafe yang sama dengan footer daftar ---------- */
+function pasangTombolInfo() {
+  const dlg = document.getElementById("info");
+  const tombol = document.getElementById("tombol-info");
+  tombol.addEventListener("click", () => {
+    dlg.querySelector(".kaki")?.remove();
+    const kartu = document.getElementById("kaki").cloneNode(true);
+    kartu.removeAttribute("id");
+    aturStatusBuka(kartu.querySelector("[data-status-buka]")); // jam dihitung ulang saat dibuka
+    dlg.append(kartu);
+    dlg.showModal();
+  });
+  document.getElementById("info-tutup").addEventListener("click", () => dlg.close());
+  // ketuk di luar kartu (backdrop) menutup
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => tombol.focus());
 }

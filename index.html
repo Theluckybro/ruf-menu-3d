@@ -19,6 +19,9 @@
           <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
           <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
         </button>
+        <button class="atas__suasana atas__info" id="tombol-info" type="button" aria-haspopup="dialog" aria-controls="info" aria-label="Info cafe: alamat dan jam buka">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.1" /></svg>
+        </button>
         <button class="atas__semua" id="tombol-semua" type="button" aria-haspopup="dialog" aria-controls="semua">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           Semua menu
@@ -47,8 +50,42 @@
         <input id="semua-cari" type="search" placeholder="Cari nama atau bahan, mis. matcha" autocomplete="off" enterkeyhint="search" />
       </label>
       <p class="semua__ket teks-kecil" id="semua-ket" aria-live="polite"></p>
-      <div class="semua__isi" id="semua-isi"></div>
+      <div class="semua__isi" id="semua-isi">
+        <footer class="kaki" id="kaki">
+          <div class="kaki__pita" aria-hidden="true" translate="no">
+            <div class="kaki__jalan"><span>R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · </span><span>R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · R·U·F · ARE U FINE ? · </span></div>
+          </div>
+          <div class="kaki__badan">
+            <div class="kaki__atas">
+              <span class="kaki__logo" data-logo-kaki translate="no"></span>
+              <span class="kaki__status" data-status-buka>Setiap hari 08.00–21.00</span>
+            </div>
+            <p class="kaki__ajak">Are you fine? Let's take break at RUF.</p>
+            <dl class="kaki__info">
+              <div><dt>Alamat</dt><dd>Ruko 21 Klampis, Surabaya</dd></div>
+              <div><dt>Buka</dt><dd>Setiap hari, 08.00–21.00</dd></div>
+            </dl>
+            <div class="kaki__tombol">
+              <a class="kaki__cta" href="https://bit.ly/RUFlocation" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                Petunjuk arah
+              </a>
+              <a class="kaki__cta kaki__cta--garis" href="https://www.instagram.com/ruf.coffeeandeatery/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="0.6" /></svg>
+                <span translate="no">@ruf.coffeeandeatery</span>
+              </a>
+            </div>
+            <p class="kaki__hak" translate="no">© 2026 RUF Coffee &amp; Eatery</p>
+          </div>
+        </footer>
+      </div>
     </section>
+
+    <dialog class="info" id="info" aria-label="Info RUF Coffee &amp; Eatery">
+      <button class="info__tutup" id="info-tutup" type="button" aria-label="Tutup info">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </dialog>
 
     <section class="kartu" id="kartu" role="dialog" aria-modal="false" aria-labelledby="kartu-nama" hidden>
       <div class="kartu__kepala">

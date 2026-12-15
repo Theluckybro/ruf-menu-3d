@@ -653,3 +653,109 @@ label { touch-action: manipulation; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- Footer info cafe (akhir daftar Semua menu + dialog ⓘ) ---------- */
+/* Tenang seperti kartu menu; satu-satunya aksen: pita "ARE U FINE ?" yang berjalan
+   (R·U·F = "Are U Fine", dari kertas alas piring di cafe). */
+.kaki {
+  margin: 28px 12px 8px;
+  background: var(--krem);
+  color: var(--navy);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(31, 45, 79, 0.14);
+}
+.kaki__pita {
+  background: var(--navy);
+  color: var(--krem);
+  overflow: hidden;
+  padding: 11px 0 9px;
+  font: 700 15px/1 var(--huruf-judul);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.kaki__jalan { display: inline-flex; animation: kaki-jalan 28s linear infinite; }
+.kaki__jalan span { padding-right: 0.2em; }
+@keyframes kaki-jalan { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .kaki__jalan { animation: none; } }
+.kaki__badan { padding: 18px 20px 14px; }
+.kaki__atas { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kaki__logo svg { width: 60px; height: auto; display: block; color: var(--navy); }
+.kaki__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--krem-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.kaki__status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f8f94;
+}
+.kaki__status.tutup::before { background: var(--navy); opacity: 0.35; }
+.kaki__ajak { margin: 14px 0 12px; font-size: 15px; opacity: 0.8; }
+.kaki__info { margin: 0; display: grid; gap: 4px; }
+.kaki__info div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+.kaki__info dt { opacity: 0.6; font-size: 13px; padding-top: 1px; }
+.kaki__info dd { margin: 0; font-weight: 500; }
+.kaki__tombol { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.kaki__cta {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--krem);
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.kaki__cta:hover { background: var(--navy-2); }
+.kaki__cta--garis { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.kaki__cta--garis:hover { background: var(--krem-2); }
+.kaki__cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kaki__hak { margin: 14px 0 0; font-size: 12px; opacity: 0.55; }
+
+/* ---------- Dialog info cafe (tombol ⓘ di header) ---------- */
+.atas__info svg { width: 20px; height: 20px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; }
+.info {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.info::backdrop { background: rgba(31, 45, 79, 0.45); }
+.info .kaki { margin: 0; }
+.info__tutup {
+  position: absolute;
+  top: 46px;
+  right: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.info__tutup svg { width: 18px; height: 18px; stroke: var(--navy); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.info .kaki__atas { padding-right: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .info[open] { animation: info-masuk var(--durasi) var(--kurva); }
+  @keyframes info-masuk { from { opacity: 0; transform: translateY(12px); } }
+}
