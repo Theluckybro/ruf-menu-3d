@@ -149,13 +149,13 @@ label { touch-action: manipulation; }
 
 .daftar button {
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 7px 14px 5px; /* Jost: kotak teks ikut menghitung ekor huruf; geser 1 px agar huruf tampak di tengah */
   border: 0;
   border-radius: 22px;
   background: var(--krem);
   color: var(--navy);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   white-space: nowrap;
   cursor: pointer;
@@ -284,6 +284,32 @@ label { touch-action: manipulation; }
   color: var(--navy);
   outline: none;
 }
+
+/* Filter cepat: chip geser horizontal, target sentuh 44 px */
+.semua__filter {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0 20px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.semua__filter::-webkit-scrollbar { display: none; }
+.semua__filter button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgba(31, 45, 79, 0.25);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.semua__filter button:hover { background: var(--krem-2); }
+.semua__filter button[aria-pressed="true"] { background: var(--navy); color: var(--krem); box-shadow: none; }
+.semua__filter button:focus-visible { outline-offset: -3px; }
 
 .semua__ket { margin: 8px 20px 4px; }
 
@@ -726,6 +752,7 @@ label { touch-action: manipulation; }
 .kaki__cta--garis:hover { background: var(--krem-2); }
 .kaki__cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kaki__hak { margin: 14px 0 0; font-size: 12px; opacity: 0.55; }
+.kaki__tentang { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 500; color: var(--navy); }
 
 /* ---------- Dialog info cafe (tombol ⓘ di header) ---------- */
 .atas__info svg { width: 20px; height: 20px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; }
