@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const DAFTAR = {
   parmigiana: "models/parmigiana.glb",
   "mix-platter": "models/mix-platter.glb",
+  "banana-fry": "models/banana-fry.glb",
 };
 
 const cache = new Map();

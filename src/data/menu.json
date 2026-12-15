@@ -58,7 +58,8 @@
       "tampil3d": [
         "mix-platter-1",
         "butter-croissant",
-        "singaporean-toast"
+        "singaporean-toast",
+        "banana-fry"
       ]
     }
   ],
@@ -1066,7 +1067,12 @@
       "harga": 25000,
       "hargaPasti": true,
       "rekomendasi": false,
-      "komposisi": "Original with palm sugar; add on: cheese +5 (harga terkonfirmasi struk, foto 25)"
+      "komposisi": "Original with palm sugar; add on: cheese +5 (harga terkonfirmasi struk, foto 25)",
+      "komposisiId": "Pisang goreng tepung dengan saus gula aren. Tambah keju +Rp5.000.",
+      "model": {
+        "jenis": "piring",
+        "isi": "banana-fry"
+      }
     },
     {
       "id": "pop-chicken",

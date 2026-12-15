@@ -2,11 +2,16 @@
 
 Jalankan (tanpa membuka jendela Blender):
 
-    blender -b --factory-startup -P blender/buat-model.py -- public/models [folder/.blend]
+    blender -b --factory-startup -P blender/buat-model.py -- public/models [folder/.blend] [--hanya nama,...]
+
+--hanya membatasi model yang dibuat (parmigiana, mix-platter, banana-fry), mis.
+    blender -b --factory-startup -P blender/buat-model.py -- public/models --hanya banana-fry
+supaya .glb lain tidak ikut diekspor ulang.
 
 Hasil:
   public/models/parmigiana.glb   3 potong ayam bertepung roti + mozzarella (Chicken Parmigiana)
   public/models/mix-platter.glb  4 pop chicken + 2 wonton goreng (Mix Platter 1)
+  public/models/banana-fry.glb   5 potong pisang goreng + saus gula aren (Banana fry, PLACEHOLDER)
   (opsional) file .blend untuk dibuka dan diedit manual di Blender
 
 Alur per objek (pipeline yang sama untuk semua):
@@ -30,6 +35,11 @@ import bpy
 from mathutils import Vector, noise
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+HANYA = None
+if "--hanya" in argv:
+    i = argv.index("--hanya")
+    HANYA = set(argv[i + 1].split(","))
+    argv = argv[:i] + argv[i + 2:]
 OUT_DIR = os.path.abspath(argv[0] if argv else "public/models")
 BLEND_DIR = os.path.abspath(argv[1]) if len(argv) > 1 else None
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -409,6 +419,69 @@ def mix_platter():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, "mix-platter.blend"), compress=True)
 
 
-parmigiana()
-mix_platter()
+# ---------------------------------------------------------------- Banana fry
+
+# PLACEHOLDER: ukuran, jumlah, dan susunan masih perkiraan sampai ada foto referensi/banana-fry/
+# dan diameter piring bulat yang diukur. Harus sama dengan BANANA_FRY di src/models/food.js.
+# tata: (x, z three.js, rotasi Y) -> di Blender lokasi (x, -z, 0), rotasi z = rotasi Y.
+BANANA = dict(panjang=0.11, lebar=0.032, tebal=0.016, lengkung=0.008,
+              tata=[(-0.006, -0.036, 0.08), (0.004, -0.018, -0.05), (-0.004, 0.0, 0.1),
+                    (0.006, 0.018, -0.04), (-0.002, 0.036, 0.06)])
+
+
+def buat_pisang_goreng():
+    """Satu potong pisang goreng tepung: memanjang, pipih, ujung meruncing, sedikit melengkung."""
+    b = BANANA
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1.0)
+    for v in bm.verts:
+        x, y, z = v.co
+        t = math.copysign(abs(x) ** 0.8, x)  # -1..1 sepanjang pisang, sedikit dirampingkan
+        runcing = 1 - 0.45 * min(1.0, abs(t)) ** 2.5
+        v.co = Vector((
+            t * b["panjang"] / 2,
+            y * b["lebar"] / 2 * runcing - b["lengkung"] * (1 - t * t),  # Blender -y = three.js z
+            (z + 1) / 2 * b["tebal"] * (0.75 + 0.25 * runcing),
+        ))
+    pusat = Vector((0, 0, b["tebal"] / 2))
+    geser_noise(bm, 90, 0.0016, pusat, seed=31)   # gumpalan adonan
+    geser_noise(bm, 380, 0.0006, pusat, seed=32)  # permukaan renyah
+    bm.normal_update()
+    ob = objek_dari_bmesh("pisang-goreng", bm)
+    decimate(ob, 0.4)
+    uv_smart(ob)
+
+    def warna(nd):
+        z = nd.xyz(nd.coord)[2]
+        n = nd.noise(260, 5, 0.6, w=31.0)
+        dasar = nd.campur(nd.peta(n, 0.3, 0.75), hex_lin("#d9a44a"), hex_lin("#9a5a1e"))  # PLACEHOLDER
+        # saus gula aren di bagian atas, tepi tidak rata
+        atas = nd.math("MULTIPLY", nd.peta(z, b["tebal"] * 0.55, b["tebal"] * 0.95),
+                       nd.peta(nd.noise(110, 3, 0.5, w=33.0), 0.3, 0.7))
+        return nd.campur(nd.peta(atas, 0.4, 0.6), dasar, hex_lin("#5e2f12"))  # PLACEHOLDER
+
+    material_bake(ob, "pisang-goreng", warna, roughness=0.6, ukuran=512)
+    return ob
+
+
+def banana_fry():
+    bersihkan()
+    pisang = buat_pisang_goreng()
+    objek = []
+    for i, (x, z, ry) in enumerate(BANANA["tata"]):
+        lokasi = (x, -z, 0.0004 if i % 2 else 0.0)
+        if i == 0:
+            pisang.name, pisang.location, pisang.rotation_euler = "pisang-goreng-1", lokasi, (0, 0, ry)
+            objek.append(pisang)
+        else:
+            objek.append(salin_tertaut(pisang, f"pisang-goreng-{i + 1}", lokasi, (0, 0, ry)))
+    ekspor(objek, "banana-fry.glb")
+    if BLEND_DIR:
+        os.makedirs(BLEND_DIR, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, "banana-fry.blend"), compress=True)
+
+
+for nama, fn in [("parmigiana", parmigiana), ("mix-platter", mix_platter), ("banana-fry", banana_fry)]:
+    if HANYA is None or nama in HANYA:
+        fn()
 print("selesai")

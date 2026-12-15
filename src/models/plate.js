@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { materialBersama, materialWarna } from "../scene/materials.js";
 import { aturBayangan } from "./util.js";
-import { buatCroissant, buatSpaghetti, buatNasiGoreng, buatToast, buatParmigiana, buatMixPlatter } from "./food.js";
+import { buatCroissant, buatSpaghetti, buatNasiGoreng, buatToast, buatParmigiana, buatMixPlatter, buatBananaFry } from "./food.js";
 
 // Piring keramik putih bertepi lebar (foto 26-27), Ø24 cm, cekung dangkal.
 // Croissant disajikan di nampan kayu kecil berlapis kertas roti, seperti di etalase (foto 17).
@@ -173,6 +173,7 @@ const ISI = {
   toast: buatToast,
   parmigiana: buatParmigiana,
   "mix-platter": buatMixPlatter,
+  "banana-fry": buatBananaFry,
 };
 
 export function buatPiring(spec) {
