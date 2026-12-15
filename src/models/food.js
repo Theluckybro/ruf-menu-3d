@@ -240,7 +240,7 @@ export function buatToast() {
 /**
  * @param {object} o  pusat {x, z}, jari-jari elips {rx, rz}, jumlah, seed, arah (rotasi Y dominan)
  */
-export function buatKentang({ x = 0, z = 0, rx = 0.035, rz = 0.03, jumlah = 34, seed = 1, arah = null, tinggiTumpuk = 0.022 } = {}) {
+export function buatKentang({ x = 0, z = 0, rx = 0.035, rz = 0.03, jumlah = 34, seed = 1, arah = null, tinggiTumpuk = 0.022, ikutLonjong = false } = {}) {
   const g = new THREE.Group();
   const geo = sekali("kentang", () => new RoundedBoxGeometry(0.006, 0.006, 0.058, 1, 0.0015));
   const kentang = new THREE.InstancedMesh(geo, materialWarna("#ffffff", { roughness: 0.62 }), jumlah);
@@ -254,7 +254,9 @@ export function buatKentang({ x = 0, z = 0, rx = 0.035, rz = 0.03, jumlah = 34, 
     // makin ke tengah tumpukan makin tinggi (gundukan)
     const a = acak() * Math.PI * 2, r = Math.sqrt(acak());
     const lapis = (1 - r) * tinggiTumpuk * (0.6 + acak() * 0.4);
-    p.set(x + Math.cos(a) * r * rx, 0.003 + lapis, z + Math.sin(a) * r * rz);
+    const px = x + Math.cos(a) * r * rx, pz = z + Math.sin(a) * r * rz;
+    // di piring lonjong, kentang di tepi bersandar ke dinding piring (tidak menembus/melayang)
+    p.set(px, 0.003 + lapis + (ikutLonjong ? tinggiDindingLonjong(px, pz) : 0), pz);
     const ry = arah === null ? acak() * Math.PI : arah + (acak() - 0.5) * 1.3;
     e.set((acak() - 0.5) * 0.5, ry, (acak() - 0.5) * 0.35);
     q.setFromEuler(e);
@@ -335,6 +337,25 @@ function geoMozzarella() {
   return geo;
 }
 
+/**
+ * Tinggi permukaan dalam piring lonjong 25 x 15 cm di titik (x, z), relatif terhadap dasar
+ * (yIsi). Mengikuti profil dalam profilLonjong() di plate.js: datar sampai rr 0,07, lalu dinding
+ * naik. Dipakai supaya slaw di tepi menempel ke dinding piring, tidak menembus atau melayang.
+ */
+function tinggiDindingLonjong(x, z) {
+  const rr = Math.hypot(x / (0.125 / 0.12), z / (0.075 / 0.12));
+  const titik = [[0.07, 0], [0.085, 0.0008], [0.1, 0.0065], [0.117, 0.0162]];
+  if (rr <= titik[0][0]) return 0;
+  for (let i = 1; i < titik.length; i++) {
+    const [r1, h1] = titik[i];
+    if (rr <= r1) {
+      const [r0, h0] = titik[i - 1];
+      return h0 + ((rr - r0) / (r1 - r0)) * (h1 - h0);
+    }
+  }
+  return titik[titik.length - 1][1];
+}
+
 function buatSlaw({ x, z, rx, rz, jumlah = 46, seed = 3 }) {
   const geo = sekali("slaw", () => new THREE.BoxGeometry(0.0026, 0.0011, 0.03));
   const slaw = new THREE.InstancedMesh(geo, materialWarna("#ffffff", { roughness: 0.55 }), jumlah);
@@ -345,11 +366,12 @@ function buatSlaw({ x, z, rx, rz, jumlah = 46, seed = 3 }) {
   const wortel = new THREE.Color("#ee8432"), kol = new THREE.Color("#e9eed2"), c = new THREE.Color();
   for (let i = 0; i < jumlah; i++) {
     const a = acak() * Math.PI * 2, r = Math.sqrt(acak());
-    p.set(x + Math.cos(a) * r * rx, 0.001 + (1 - r) * 0.006 * acak(), z + Math.sin(a) * r * rz);
+    const px = x + Math.cos(a) * r * rx, pz = z + Math.sin(a) * r * rz;
+    p.set(px, 0.001 + tinggiDindingLonjong(px, pz) + (1 - r) * 0.006 * acak(), pz);
     e.set((acak() - 0.5) * 0.4, acak() * Math.PI, (acak() - 0.5) * 0.4);
     q.setFromEuler(e);
     const isWortel = acak() < 0.55;
-    s.set(isWortel ? 1.3 : 1.8, 1, 0.6 + acak() * 0.8);
+    s.set(isWortel ? 1.3 : 1.8, 1, 0.5 + acak() * 0.5); // panjang irisan 1,5–3 cm
     mt.compose(p, q, s);
     slaw.setMatrixAt(i, mt);
     slaw.setColorAt(i, c.copy(isWortel ? wortel : kol));
@@ -359,8 +381,10 @@ function buatSlaw({ x, z, rx, rz, jumlah = 46, seed = 3 }) {
 
 export function buatParmigiana() {
   const g = new THREE.Group();
-  g.add(buatKentang({ x: 0.072, z: 0.002, rx: 0.03, rz: 0.04, jumlah: 36, seed: 7, arah: 0.2 }));
-  g.add(buatSlaw({ x: -0.082, z: 0.0, rx: 0.024, rz: 0.034 }));
+  // kentang di kanan, memanjang searah sumbu panjang piring supaya ujungnya tidak keluar dari tepi
+  g.add(buatKentang({ x: 0.06, z: 0.002, rx: 0.022, rz: 0.03, jumlah: 36, seed: 7, arah: Math.PI / 2 - 0.25, ikutLonjong: true }));
+  // slaw di sisi kiri, di dalam dasar datar piring (dasar datar sampai x ≈ ±0,073)
+  g.add(buatSlaw({ x: -0.07, z: 0.0, rx: 0.02, rz: 0.03 }));
   g.userData.tinggi = 0.04;
   g.userData.skalaLonjong = 1; // sudah seukuran piring lonjong asli
 
