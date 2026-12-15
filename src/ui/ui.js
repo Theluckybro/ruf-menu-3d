@@ -169,8 +169,10 @@ export function buatKartu({ extra, saatTutup, saatUbah, saatBongkar, saatSajikan
     const wadah = $("kartu-pilihan");
     wadah.innerHTML = "";
     const p = itemAktif.pilihan;
-    if (!p) return;
-    if (p.suhu?.length > 1) {
+    const m = itemAktif.model;
+    const sedangEs = opsi.suhu === "ice" || (m?.es && opsi.suhu !== "hot");
+
+    if (p?.suhu?.length > 1) {
       const fs = document.createElement("fieldset");
       fs.className = "segmen";
       fs.innerHTML = "<legend>Penyajian</legend>";
@@ -180,20 +182,41 @@ export function buatKartu({ extra, saatTutup, saatUbah, saatBongkar, saatSajikan
         const input = label.querySelector("input");
         input.checked = opsi.suhu === s;
         input.addEventListener("change", () => {
-          opsi = { ...opsi, suhu: s };
+          opsi = { ...opsi, suhu: s, es: s === "ice" ? (opsi.es ?? true) : false };
+          isiPilihan(); // perbarui tampilan pilihan es saat Es <-> Panas diganti
           saatUbah(opsi);
         });
         fs.append(label);
       }
       wadah.append(fs);
-    } else if (p.suhu?.length === 1) {
+    } else if (p?.suhu?.length === 1) {
       const info = document.createElement("p");
       info.className = "teks-kecil";
       info.style.margin = "0";
       info.textContent = p.suhu[0] === "ice" ? "Disajikan dingin dengan es." : "Disajikan panas.";
       wadah.append(info);
     }
-    if (p.oat) {
+
+    // Pilihan jumlah es untuk minuman dingin yang memakai es (bukan es krim/gelas beku tetap seperti Dirty Latte)
+    if (m?.es && !m?.gelasBeku && sedangEs) {
+      const fsEs = document.createElement("fieldset");
+      fsEs.className = "segmen";
+      fsEs.innerHTML = "<legend>Es batu</legend>";
+      for (const [val, teks] of [[true, "Normal"], [false, "No ice"]]) {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="es" value="${val}"><span>${teks}</span>`;
+        const input = label.querySelector("input");
+        input.checked = (opsi.es ?? true) === val;
+        input.addEventListener("change", () => {
+          opsi = { ...opsi, es: val };
+          saatUbah(opsi);
+        });
+        fsEs.append(label);
+      }
+      wadah.append(fsEs);
+    }
+
+    if (p?.oat) {
       const label = document.createElement("label");
       label.className = "saklar";
       label.innerHTML = `<input type="checkbox" role="switch"><span>Ganti dengan oat milk <span class="teks-kecil">+${rupiah(extra.oat.harga)}</span></span>`;

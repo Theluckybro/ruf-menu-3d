@@ -93,6 +93,7 @@ python scripts/menu-md-ke-json.py path/ke/MENU.md
 | | Penyajian otomatis saat menu pertama kali diketuk dan saat Es ↔ Panas diganti; tombol "Sajikan ulang". Permukaan cairan naik per lapisan dengan memipihkan verteks LatheGeometry di atas level tiap frame (warna verteks ikut), aliran tuang berwarna lapisan, busa naik, garnish jatuh, sedotan masuk; cangkir: kopi naik lalu latte art memudar masuk | [`src/scene/sajian.js`](src/scene/sajian.js), `main.js` `bukaMenu()` |
 | | Tombol "Lihat lapisan" (gelas berlapis): label nama lapisan berupa HTML yang menempel pada titik 3D (Vector3.project tiap frame), pindah sisi bila tidak muat dan tidak saling tumpuk; ikut berubah saat oat milk dipilih | `bongkar.js` `posisikanLabel()`, `ui.js` `aturAksi()` |
 | | Tombol suasana siang/malam (tersimpan di `localStorage`) | `ui.js` `pasangTombolSuasana()` |
+| | Pilihan es (Normal / No ice): menghapus instance es batu, menghilangkan embun kondensasi kaca, dan menurunkan permukaan cairan | ui.js isiPilihan(), models/glass.js buatGelas() |
 
 ## Struktur
 
