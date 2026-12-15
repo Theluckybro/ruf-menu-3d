@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { materialWarna } from "../scene/materials.js";
 import { mulberry32 } from "../scene/textures.js";
 import { noise3, geserNoise, warnaiVerteks, smooth } from "./util.js";
@@ -475,5 +475,89 @@ export function buatMixPlatter() {
   w2.rotation.set(-0.06, 2.3, 0.1);
   w2.scale.setScalar(0.92);
   g.add(w1, w2);
+  return g;
+}
+
+/* ---------------- Banana fry ---------------- */
+// PLACEHOLDER: ukuran, jumlah, dan warna di bawah masih perkiraan (belum ada foto & ukuran asli
+// dari RUF). Ganti angka di BANANA_FRY setelah foto referensi/banana-fry/ dan pengukuran piring
+// tersedia. Susunan yang sama dipakai blender/buat-model.py banana_fry() supaya GLB dan
+// cadangan prosedural cocok.
+// Menu: "Original with palm sugar; add on: cheese +5" -> pisang goreng tepung + saus gula aren.
+export const BANANA_FRY = {
+  panjang: 0.11, // PLACEHOLDER: panjang satu potong (m)
+  lebar: 0.032, // PLACEHOLDER
+  tebal: 0.016, // PLACEHOLDER
+  lengkung: 0.008, // PLACEHOLDER: pisang sedikit melengkung
+  // PLACEHOLDER: [x, z, rotasiY] tiap potong di piring bulat, dalam area dasar piring (r < 0,075)
+  tata: [
+    [-0.006, -0.036, 0.08],
+    [0.004, -0.018, -0.05],
+    [-0.004, 0.0, 0.1],
+    [0.006, 0.018, -0.04],
+    [-0.002, 0.036, 0.06],
+  ],
+  warnaTepung: "#d9a44a", // PLACEHOLDER: warna tepung goreng
+  warnaGosong: "#9a5a1e", // PLACEHOLDER
+  warnaGulaAren: "#5e2f12", // PLACEHOLDER: saus gula aren di permukaan atas
+};
+
+// Sama persis dengan blender/buat-model.py buat_pisang_goreng() (rumus bentuk & warna), supaya
+// cadangan prosedural terlihat seperti model Blender. Sumbu: Blender (x, y, z) = three.js (x, -z, y).
+function geoPisangGoreng() {
+  const { panjang, lebar, tebal, lengkung } = BANANA_FRY;
+  // padanan icosphere Blender (±8 ribu segitiga, setara hasil decimate 0,4); verteks digabung
+  // supaya normal halus, bukan per sisi
+  const geo = mergeVertices(new THREE.IcosahedronGeometry(1, 20).deleteAttribute("normal").deleteAttribute("uv"));
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const sx = pos.getX(i), sy = pos.getY(i), sz = pos.getZ(i);
+    const t = Math.sign(sx) * Math.pow(Math.abs(sx), 0.8); // -1..1 sepanjang pisang
+    const runcing = 1 - 0.45 * Math.pow(Math.min(1, Math.abs(t)), 2.5);
+    pos.setXYZ(
+      i,
+      (t * panjang) / 2,
+      ((sy + 1) / 2) * tebal * (0.75 + 0.25 * runcing),
+      ((sz * lebar) / 2) * runcing + lengkung * (1 - t * t),
+    );
+  }
+  geo.computeVertexNormals();
+  const pusat = new THREE.Vector3(0, tebal / 2, 0);
+  geserNoise(geo, { skala: 90, kuat: 0.0016, pusat }); // gumpalan adonan
+  geserNoise(geo, { skala: 380, kuat: 0.0006, pusat }); // permukaan renyah
+  const tepung = new THREE.Color(BANANA_FRY.warnaTepung);
+  const gosong = new THREE.Color(BANANA_FRY.warnaGosong);
+  const gula = new THREE.Color(BANANA_FRY.warnaGulaAren);
+  warnaiVerteks(geo, (p, c) => {
+    // dasar: tepung -> gosong (Blender: peta(noise 260, 0,3..0,75))
+    c.copy(tepung).lerp(gosong, smooth(0.3, 0.75, noise3(p.x * 260, p.y * 260, p.z * 260)));
+    // saus gula aren di atas, tepi tidak rata (Blender: atas x peta(noise 110), lalu 0,4..0,6)
+    const atas = smooth(tebal * 0.55, tebal * 0.95, p.y) * smooth(0.3, 0.7, noise3(p.x * 110, 5, p.z * 110));
+    c.lerp(gula, smooth(0.4, 0.6, atas));
+  });
+  return geo;
+}
+
+export function buatBananaFry() {
+  const g = new THREE.Group();
+  g.userData.tinggi = BANANA_FRY.tebal + 0.01;
+
+  // Model Blender (public/models/banana-fry.glb, dari blender/buat-model.py banana_fry())
+  const glb = ambilGlb("banana-fry");
+  if (glb) {
+    g.add(glb);
+    return g;
+  }
+  // Cadangan prosedural bila GLB gagal dimuat: satu geometri dipakai semua potong; tiap potong mesh terpisah supaya
+  // animasi penyajian (sajian.js rencanaPiring) menjatuhkannya satu per satu.
+  const geo = sekali("pisang-goreng", geoPisangGoreng);
+  const mat = materialWarna("#ffffff", { roughness: 0.6, vertexColors: true });
+  BANANA_FRY.tata.forEach(([x, z, ry], i) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.name = `pisang-goreng-${i + 1}`;
+    m.position.set(x, i % 2 ? 0.0004 : 0, z);
+    m.rotation.y = ry;
+    g.add(m);
+  });
   return g;
 }

@@ -201,6 +201,11 @@ MODEL_3D = {
         model={"jenis": "piring", "isi": "toast", "piring": "lonjong"},
         pilihan=None,
         komposisiId="Roti gandum, mentega, dan selai kaya."),
+    # PLACEHOLDER: model Banana fry masih perkiraan sampai ada foto & ukuran asli (food.js BANANA_FRY)
+    "Banana fry": dict(
+        model={"jenis": "piring", "isi": "banana-fry"},
+        pilihan=None,
+        komposisiId="Pisang goreng tepung dengan saus gula aren. Tambah keju +Rp5.000."),
 }
 
 # Urutan tampil di meja per kategori (maks 5)
@@ -210,7 +215,7 @@ URUTAN_3D = {
     "matcha": ["Matcha latte", "Ichigo Matcha", "Dirty Matcha", "Matcha sea salt"],
     "non-coffee": ["Choco sea salt", "Purple Mood", "Like Apple", "Osmanthus cloud", "Choco Orange"],
     "food": ["Chicken Parmigiana", "Spaghetti Bolognese", "Nasi Goreng Jawa"],
-    "snack": ["Mix Platter 1", "Butter Croissant", "Singaporean Toast"],
+    "snack": ["Mix Platter 1", "Butter Croissant", "Singaporean Toast", "Banana fry"],
 }
 
 EXTRA = {"oat": {"label": "Oat milk", "harga": 10000}}
