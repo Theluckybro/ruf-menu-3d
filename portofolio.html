@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f2d4f" />
+    <meta name="description" content="Portofolio Final Project Grafika Komputer: menu 3D interaktif berbasis web untuk RUF Coffee & Eatery." />
+    <title>Portofolio · Menu 3D RUF Coffee & Eatery</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2d4f'/%3E%3Cpath d='M18 50V14h12a10 10 0 0 1 0 20H18m12 0q10 0 10 10v6' fill='none' stroke='%23efe6d6' stroke-width='6'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__teks">
+        <span class="hero__logo" data-logo translate="no"></span>
+        <h1>Menu 3D interaktif untuk RUF Coffee &amp; Eatery</h1>
+        <p class="hero__sub">Final Project Grafika Komputer 2026 · tema UMKM</p>
+        <p class="hero__aksi">
+          <a class="tombol" href="./">Buka menu 3D</a>
+          <a class="tombol tombol--garis" href="https://github.com/Theluckybro/ruf-menu-3d">Lihat repo</a>
+        </p>
+      </div>
+      <figure class="hero__3d">
+        <canvas id="pratinjau" role="img" aria-label="Model 3D Ichigo Matcha berputar pelan di atas tatakan kayu"></canvas>
+        <figcaption class="teks-kecil">Ichigo Matcha, dirender langsung dengan Three.js</figcaption>
+      </figure>
+    </header>
+
+    <main>
+      <section>
+        <h2>Masalah mitra</h2>
+        <p>
+          RUF Coffee &amp; Eatery memakai QR di meja yang membuka folder Google Drive berisi foto menu cetak.
+          Pengunjung harus memperbesar gambar di HP untuk membaca 70 menu, tidak bisa mencari menu,
+          dan tidak tahu wujud minuman atau makanan sebelum memesan, sehingga sering bertanya ke barista.
+        </p>
+      </section>
+
+      <section>
+        <h2>Solusi</h2>
+        <p>
+          Menu berbasis web yang dibuka dari QR yang sama. Minuman dan makanan RUF tampil di atas meja kayu
+          3D yang meniru meja cafe. Pengunjung memutar dan memperbesar dengan jari, mengetuk menu untuk melihat
+          harga dan komposisi, lalu memilih Es atau Panas dan oat milk; tampilan dan harga ikut berubah.
+          Tidak perlu memasang aplikasi.
+        </p>
+        <ul class="fitur">
+          <li><strong>Transformasi &amp; kamera</strong> transisi kategori, menu berputar, kamera terbang ke menu yang diketuk</li>
+          <li><strong>Cahaya &amp; shading</strong> kaca dengan refraksi, keramik clearcoat, piring stainless, bayangan lembut</li>
+          <li><strong>Tekstur</strong> foto meja asli, logo R·U·F di tatakan, latte art, tekstur hasil bake Blender</li>
+          <li><strong>Interaktivitas</strong> ketuk menu, kartu harga, pilihan Es/Panas dan oat milk, daftar 70 menu yang bisa dicari</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Tampilan</h2>
+        <ul class="galeri">
+          <li><img src="./docs/screenshot/02-kategori-coffee.jpg" alt="Kategori Coffee: lima minuman di atas meja kayu" loading="lazy" /></li>
+          <li><img src="./docs/screenshot/03-fokus-ichigo-matcha-oat.jpg" alt="Ichigo Matcha difokus dengan kartu harga dan pilihan oat milk" loading="lazy" /></li>
+          <li><img src="./docs/screenshot/04-matcha-latte-panas.jpg" alt="Matcha Latte disajikan panas di cangkir keramik toska" loading="lazy" /></li>
+          <li><img src="./docs/screenshot/05-fokus-barista-breakfast.jpg" alt="Barista Breakfast difokus dengan kartu komposisi" loading="lazy" /></li>
+          <li><img src="./docs/screenshot/06-kategori-food.jpg" alt="Kategori Food: makanan di piring lonjong" loading="lazy" /></li>
+          <li><img src="./docs/screenshot/07-kategori-non-coffee.jpg" alt="Kategori Non-coffee" loading="lazy" /></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Peran anggota</h2>
+        <!-- Salin dari Bagian 5 laporan: nama dan NRP tiap anggota. -->
+        <ul class="peran">
+          <li><strong>Indra</strong> scene, kamera, cahaya, kayu meja, deploy, koordinasi mitra</li>
+          <li><strong>Anggota 2</strong> gelas kaca, tatakan, es batu, embun, kartu info, oat milk</li>
+          <li><strong>Anggota 3</strong> cangkir, uap, piring, model Blender, tab kategori, pilihan Es/Panas</li>
+          <li><strong>Raymond</strong> model makanan, logo, huruf, daftar semua menu, halaman portofolio</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Tautan</h2>
+        <ul class="tautan">
+          <li><a href="./">Demo: menu 3D RUF</a></li>
+          <li><a href="https://github.com/Theluckybro/ruf-menu-3d">Repositori GitHub</a></li>
+          <!-- Isi href dengan tautan video demo, lalu hapus atribut hidden. -->
+          <li hidden><a href="#">Video demo (60–90 detik)</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="teks-kecil">Mitra: RUF Coffee &amp; Eatery. Data menu dan foto diambil sendiri di cafe.</footer>
+
+    <script type="module" src="/src/portofolio.js"></script>
+  </body>
+</html>
