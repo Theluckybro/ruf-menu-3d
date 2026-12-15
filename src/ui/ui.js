@@ -182,7 +182,7 @@ export function buatKartu({ extra, saatTutup, saatUbah, saatBongkar, saatSajikan
         const input = label.querySelector("input");
         input.checked = opsi.suhu === s;
         input.addEventListener("change", () => {
-          opsi = { ...opsi, suhu: s, es: s === "ice" ? (opsi.es ?? true) : false };
+          opsi = { ...opsi, suhu: s }; // pilihan es tetap disimpan; minuman panas memang tanpa es (glass.js)
           isiPilihan(); // perbarui tampilan pilihan es saat Es <-> Panas diganti
           saatUbah(opsi);
         });
